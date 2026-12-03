@@ -1072,11 +1072,60 @@
         let fontSizeMode = 'base';
 
         let state = {
-            ski: { answers: {}, doubts: {}, essays: {}, submitted: false, score: null },
-            sunda: { answers: {}, doubts: {}, essays: {}, submitted: false, score: null }
+            ski: { sessionData: null, answers: {}, doubts: {}, essays: {}, submitted: false, score: null },
+            sunda: { sessionData: null, answers: {}, doubts: {}, essays: {}, submitted: false, score: null }
         };
 
         const optionLetters = ['A', 'B', 'C', 'D'];
+
+        // Algoritma Fisher-Yates untuk mengacak array secara merata
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Membuat paket soal teracak (soal PG diacak, opsi A-D diacak & kunci menyesuaikan, soal Uraian diacak)
+        function createRandomizedSession(subj) {
+            const raw = quizDatabase[subj];
+
+            // Acak urutan soal PG dan acak posisi opsi A, B, C, D pada setiap soal
+            const shuffledMC = shuffleArray(raw.mc).map(item => {
+                const optionPairs = item.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === item.answer
+                }));
+                const shuffledPairs = shuffleArray(optionPairs);
+                const newAnswerIndex = shuffledPairs.findIndex(p => p.isCorrect);
+
+                return {
+                    ...item,
+                    options: shuffledPairs.map(p => p.text),
+                    answer: newAnswerIndex
+                };
+            });
+
+            // Acak urutan soal Uraian
+            const shuffledEssay = shuffleArray(raw.essay).map(item => ({ ...item }));
+
+            return {
+                title: raw.title,
+                shortName: raw.shortName,
+                mc: shuffledMC,
+                essay: shuffledEssay
+            };
+        }
+
+        // Mendapatkan data sesi aktif (otomatis membuat sesi teracak jika belum ada)
+        function getActiveQuizData(subj) {
+            if (!state[subj].sessionData) {
+                state[subj].sessionData = createRandomizedSession(subj);
+            }
+            return state[subj].sessionData;
+        }
 
         // Initialize
         window.onload = function() {
@@ -1111,10 +1160,22 @@
             document.getElementById('modal-overlay').classList.add('hidden');
         }
 
-        // Start Exam from Landing Page
+        // Start Exam from Landing Page (Acak otomatis jika mulai baru atau setelah selesai)
         function startExam(subj) {
             currentSubject = subj;
             currentIndex = 0;
+
+            // Jika belum ada sesi aktif atau sesi sebelumnya sudah selesai, buat susunan soal & opsi teracak baru
+            if (!state[subj].sessionData || state[subj].submitted) {
+                state[subj] = {
+                    sessionData: createRandomizedSession(subj),
+                    answers: {},
+                    doubts: {},
+                    essays: {},
+                    submitted: false,
+                    score: null
+                };
+            }
 
             document.getElementById('view-landing').classList.add('hidden');
             document.getElementById('view-cbt').classList.remove('hidden');
@@ -1165,9 +1226,9 @@
                 if (!badge || !scorePreview) return;
 
                 if (st.submitted) {
-                    badge.textContent = "Selesai";
+                    badge.textContent = "Selesai (Klik untuk Latihan Acak Baru)";
                     badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-                    scorePreview.textContent = `Nilai PG: ${st.score} / 100`;
+                    scorePreview.textContent = `Nilai PG Terakhir: ${st.score} / 100`;
                     scorePreview.className = "text-xs font-bold text-emerald-700";
                 } else if (Object.keys(st.answers).length > 0) {
                     badge.textContent = `Progres (${Object.keys(st.answers).length}/25)`;
@@ -1210,7 +1271,7 @@
 
         // Render Current Question & Number Matrix
         function renderCBT() {
-            const data = quizDatabase[currentSubject];
+            const data = getActiveQuizData(currentSubject);
             const st = state[currentSubject];
             const totalMc = data.mc.length; // 25
             const totalEssay = data.essay.length; // 5
@@ -1303,7 +1364,7 @@
                         <div class="mt-5 p-4 sm:p-5 rounded-xl animate-pop-enter ${isRight ? 'bg-emerald-50/90 border-emerald-200' : 'bg-amber-50/90 border-amber-200'} border">
                             <div class="flex items-center gap-2 font-bold text-sm ${isRight ? 'text-emerald-900' : 'text-amber-900'} mb-1.5">
                                 <i data-lucide="lightbulb" class="w-4 h-4 ${isRight ? 'text-emerald-600' : 'text-amber-600'}"></i>
-                                <span>${isRight ? 'Jawaban Kamu Benar!' : 'Jawaban Kamu Kurang Tepat'} • Kunci: ${optionLetters[item.answer]}</span>
+                                <span>${isRight ? 'Jawaban Kamu Benar!' : 'Jawaban Kamu Kurang Tepat'} • Kunci Jawaban: ${optionLetters[item.answer]}</span>
                             </div>
                             <p class="${explanationSizeClass} text-slate-700 leading-relaxed">${item.explanation}</p>
                         </div>
@@ -1396,7 +1457,7 @@
 
         // Render Compact Number Matrix (1-25 PG & 26-30 Uraian)
         function renderNumberMatrix() {
-            const data = quizDatabase[currentSubject];
+            const data = getActiveQuizData(currentSubject);
             const st = state[currentSubject];
             const totalMc = data.mc.length;
             const totalEssay = data.essay.length;
@@ -1561,7 +1622,7 @@
         // Confirm & Submit Exam
         function confirmSubmitExam() {
             const st = state[currentSubject];
-            const totalMc = quizDatabase[currentSubject].mc.length;
+            const totalMc = getActiveQuizData(currentSubject).mc.length;
             if (Object.keys(st.answers).length < totalMc) {
                 showToast("Harap lengkapi seluruh 25 soal Pilihan Ganda terlebih dahulu!");
                 return;
@@ -1580,7 +1641,7 @@
         }
 
         function finalizeExam() {
-            const data = quizDatabase[currentSubject];
+            const data = getActiveQuizData(currentSubject);
             const st = state[currentSubject];
             
             let correctCount = 0;
@@ -1605,15 +1666,22 @@
 
         function retryCurrentSubject() {
             openModal({
-                title: "Ulangi Mata Pelajaran Ini?",
-                body: "Seluruh jawaban dan skor sebelumnya pada mata pelajaran ini akan dihapus untuk memulai latihan baru.",
-                confirmText: "Ya, Ulangi",
+                title: "Ulangi & Acak Ulang Soal?",
+                body: "Seluruh jawaban sebelumnya akan dihapus, dan urutan soal beserta pilihan jawaban (A–D) akan diacak ulang secara otomatis.",
+                confirmText: "Ya, Acak Ulang & Mulai",
                 confirmColor: "bg-blue-600 hover:bg-blue-700",
                 onConfirm: () => {
-                    state[currentSubject] = { answers: {}, doubts: {}, essays: {}, submitted: false, score: null };
+                    state[currentSubject] = {
+                        sessionData: createRandomizedSession(currentSubject),
+                        answers: {},
+                        doubts: {},
+                        essays: {},
+                        submitted: false,
+                        score: null
+                    };
                     currentIndex = 0;
                     renderCBT();
-                    showToast("Latihan soal telah diatur ulang.");
+                    showToast("Urutan soal dan opsi A–D telah diacak ulang!");
                 }
             });
         }
