@@ -325,15 +325,15 @@
                     </div>
 
                     <!-- Font Size & Mobile Drawer Trigger -->
-                    <div class="flex items-center gap-2">
-                        <div class="hidden sm:flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
-                            <button onclick="setFontSize('sm')" class="px-2 py-1 rounded hover:bg-slate-100 font-medium text-slate-600" title="Teks Kecil">A-</button>
-                            <button onclick="setFontSize('base')" class="px-2 py-1 rounded hover:bg-slate-100 font-semibold text-slate-800" title="Teks Normal">A</button>
-                            <button onclick="setFontSize('lg')" class="px-2 py-1 rounded hover:bg-slate-100 font-bold text-slate-900" title="Teks Besar">A+</button>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <div class="flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-xs shadow-2xs" title="Ubah Ukuran Huruf Soal & Opsi">
+                            <button type="button" onclick="setFontSize('sm')" id="font-btn-sm" class="px-2 py-1 rounded hover:bg-slate-100 font-medium text-slate-600 transition">A-</button>
+                            <button type="button" onclick="setFontSize('base')" id="font-btn-base" class="px-2 py-1 rounded bg-slate-100 font-semibold text-slate-900 transition">A</button>
+                            <button type="button" onclick="setFontSize('lg')" id="font-btn-lg" class="px-2 py-1 rounded hover:bg-slate-100 font-bold text-slate-800 transition">A+</button>
                         </div>
-                        <button onclick="toggleMobileNavDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white">
+                        <button type="button" onclick="toggleMobileNavDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white shadow-2xs transition">
                             <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                            <span>Daftar Soal (<span id="mobile-answered-count">0/25</span>)</span>
+                            <span>Soal (<span id="mobile-answered-count">0/25</span>)</span>
                         </button>
                     </div>
                 </div>
@@ -344,102 +344,104 @@
                 </div>
 
                 <!-- CBT Bottom Navigation Controls (ANBK Style) -->
-                <div class="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                    <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                <div class="px-3.5 sm:px-6 py-3 sm:py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 sm:gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center justify-center gap-1 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                        <span>Sebelumnya</span>
+                        <span class="hidden xs:inline sm:inline">Sebelumnya</span>
                     </button>
 
                     <!-- Ragu-Ragu Checkbox Button (Only for PG before submit) -->
-                    <button id="btn-doubt" onclick="toggleDoubt()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm transition">
-                        <span id="doubt-checkbox-icon" class="w-4 h-4 rounded bg-white border border-amber-700 flex items-center justify-center"></span>
+                    <button id="btn-doubt" onclick="toggleDoubt()" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm transition">
+                        <span id="doubt-checkbox-icon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded bg-white border border-amber-700 flex items-center justify-center"></span>
                         <span>Ragu-Ragu</span>
                     </button>
 
-                    <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-                        <span>Berikutnya</span>
+                    <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center justify-center gap-1 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                        <span class="hidden xs:inline sm:inline">Berikutnya</span>
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: Compact CBT Number Matrix Panel (3 cols on lg) -->
-            <aside id="cbt-nav-panel" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sticky top-20">
+            <!-- Mobile Pop-up Backdrop -->
+            <div id="mobile-nav-backdrop" onclick="toggleMobileNavDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] lg:hidden"></div>
+
+            <!-- RIGHT COLUMN / CENTERED MINIMALIST POP-UP: Compact CBT Number Matrix Panel -->
+            <aside id="cbt-nav-panel" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 lg:sticky lg:top-20">
                 <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100">
                     <h3 class="font-heading font-bold text-xs text-slate-900 flex items-center gap-1.5">
                         <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-blue-600"></i>
                         Navigasi Nomor Soal
                     </h3>
-                    <button onclick="toggleMobileNavDrawer()" class="lg:hidden text-slate-400 hover:text-slate-700">
+                    <button type="button" onclick="toggleMobileNavDrawer()" class="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" title="Tutup">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
 
                 <!-- Pilihan Ganda Grid (1 - 25) -->
-                <div class="mb-3">
-                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <div class="mb-2.5">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
                         <span class="font-bold text-slate-700">Pilihan Ganda</span>
                         <span id="nav-pg-counter" class="font-semibold text-emerald-600">0 / 25</span>
                     </div>
-                    <div id="grid-pg-numbers" class="grid grid-cols-5 gap-1.5">
+                    <div id="grid-pg-numbers" class="grid grid-cols-5 gap-1">
                         <!-- 1-25 compact buttons rendered via JS -->
                     </div>
                 </div>
 
                 <!-- Uraian Grid (26 - 30) -->
-                <div class="mb-3 pt-2.5 border-t border-slate-100">
-                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <div class="mb-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
                         <span class="font-bold text-slate-700">Uraian (Opsional)</span>
                         <span id="nav-essay-counter" class="font-semibold text-slate-500">0 / 5</span>
                     </div>
-                    <div id="grid-essay-numbers" class="grid grid-cols-5 gap-1.5">
+                    <div id="grid-essay-numbers" class="grid grid-cols-5 gap-1">
                         <!-- 26-30 compact buttons rendered via JS -->
                     </div>
                 </div>
 
                 <!-- Legend Keterangan Warna -->
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 mb-3">
-                    <p class="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Keterangan Kotak:</p>
-                    <div id="legend-before-submit" class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-600">
+                <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80 mb-2.5">
+                    <div id="legend-before-submit" class="grid grid-cols-2 gap-1 text-[10px] text-slate-600">
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-emerald-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block shrink-0"></span>
                             <span>Terisi</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-amber-400 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block shrink-0"></span>
                             <span>Ragu-Ragu</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-white border border-slate-300 inline-block shrink-0"></span>
                             <span>Kosong</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
                             <span>Aktif</span>
                         </div>
                     </div>
-                    <div id="legend-after-submit" class="hidden grid-cols-2 gap-1.5 text-[10px] text-slate-600">
+                    <div id="legend-after-submit" class="hidden grid-cols-2 gap-1 text-[10px] text-slate-600">
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-emerald-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block shrink-0"></span>
                             <span>Benar</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-rose-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-rose-600 inline-block shrink-0"></span>
                             <span>Salah</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-sky-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-sky-600 inline-block shrink-0"></span>
                             <span>Uraian</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
                             <span>Aktif</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Submit Button (Only active when all 25 PG answered) -->
-                <button id="btn-finish-exam" onclick="confirmSubmitExam()" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition">
+                <button id="btn-finish-exam" onclick="confirmSubmitExam()" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                     <span>Selesai & Periksa Nilai</span>
                 </button>
@@ -1179,42 +1181,42 @@
 
         function updateLandingBadges() {
             ['ski', 'sunda'].forEach(subj => {
-                const st = state[subj];
-                const badge = document.getElementById(`badge-status-${subj}`);
-                const preview = document.getElementById(`score-preview-${subj}`);
-                const answeredCount = Object.keys(st.answers).length;
-
-                if (st.submitted) {
-                    badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-                    badge.textContent = "Selesai Diperiksa";
-                    preview.innerHTML = `Skor PG: <strong class="text-emerald-700 text-sm">${st.score} / 100</strong>`;
-                } else if (answeredCount > 0) {
-                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
-                    badge.textContent = `Sedang Dikerjakan (${answeredCount}/25 PG)`;
-                    preview.textContent = "Skor Terbaik: -";
-                } else {
-                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
-                    badge.textContent = "Belum Dikerjakan";
-                    preview.textContent = "Skor Terbaik: -";
-                }
-            });
-        }
-
-        // Toggle Mobile Drawer for Number Grid
+        // Toggle Centered Minimalist Pop-up for Number Grid on Mobile
         function toggleMobileNavDrawer() {
             const panel = document.getElementById('cbt-nav-panel');
+            const backdrop = document.getElementById('mobile-nav-backdrop');
+            const mobileClasses = [
+                'fixed', 'top-1/2', 'left-1/2', '-translate-x-1/2', '-translate-y-1/2',
+                'z-50', 'w-[90vw]', 'max-w-[310px]', 'max-h-[82vh]', 'overflow-y-auto',
+                'shadow-2xl', 'border', 'border-slate-300', 'animate-pop-enter'
+            ];
+
             if (panel.classList.contains('hidden')) {
                 panel.classList.remove('hidden');
-                panel.classList.add('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'max-h-[80vh]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-slate-300');
+                backdrop.classList.remove('hidden');
+                panel.classList.add(...mobileClasses);
             } else {
                 panel.classList.add('hidden');
-                panel.classList.remove('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'max-h-[80vh]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-slate-300');
+                backdrop.classList.add('hidden');
+                panel.classList.remove(...mobileClasses);
             }
         }
 
-        // Set Question Text Size
+        // Set Question & Option Text Size
         function setFontSize(size) {
             fontSizeMode = size;
+            ['sm', 'base', 'lg'].forEach(mode => {
+                const btn = document.getElementById(`font-btn-${mode}`);
+                if (btn) {
+                    if (mode === size) {
+                        btn.classList.add('bg-blue-600', 'text-white');
+                        btn.classList.remove('hover:bg-slate-100', 'text-slate-600', 'text-slate-800', 'text-slate-900', 'bg-slate-100');
+                    } else {
+                        btn.classList.remove('bg-blue-600', 'text-white', 'bg-slate-100');
+                        btn.classList.add('hover:bg-slate-100', 'text-slate-700');
+                    }
+                }
+            });
             renderCBT();
         }
 
@@ -1250,10 +1252,10 @@
             } else {
                 typeLabel.textContent = "Uraian • Opsional (Tidak Dihitung Skor)";
                 typeLabel.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/80 text-slate-700";
-            }
-
-            // Font size classes
-            const textSizeClass = fontSizeMode === 'sm' ? 'text-sm' : (fontSizeMode === 'lg' ? 'text-lg' : 'text-base');
+            // Font size classes for question, options, textarea, and explanation
+            const textSizeClass = fontSizeMode === 'sm' ? 'text-sm' : (fontSizeMode === 'lg' ? 'text-lg sm:text-xl' : 'text-base');
+            const optionSizeClass = fontSizeMode === 'sm' ? 'text-xs sm:text-sm' : (fontSizeMode === 'lg' ? 'text-base sm:text-lg' : 'text-sm sm:text-base');
+            const explanationSizeClass = fontSizeMode === 'sm' ? 'text-xs' : (fontSizeMode === 'lg' ? 'text-sm sm:text-base' : 'text-xs sm:text-sm');
 
             // Render Question Body with smooth animation
             const qBody = document.getElementById('cbt-question-body');
@@ -1294,11 +1296,11 @@
 
                     optionsHtml += `
                         <button type="button" onclick="selectMCOption(${optIdx})" ${st.submitted ? 'disabled' : ''}
-                            class="w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-center gap-3.5 transition-all ${btnStyle}">
-                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs sm:text-sm font-extrabold shrink-0 ${badgeStyle}">
+                            class="w-full text-left p-3 sm:p-4 rounded-xl border flex items-center gap-3 transition-all ${btnStyle}">
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center text-xs sm:text-sm font-extrabold shrink-0 ${badgeStyle}">
                                 ${optionLetters[optIdx]}
                             </span>
-                            <span class="${textSizeClass} leading-snug">${optText}</span>
+                            <span class="${optionSizeClass} leading-snug">${optText}</span>
                             ${rightIcon}
                         </button>
                     `;
@@ -1308,22 +1310,22 @@
                 if (st.submitted) {
                     const isRight = selectedOpt === item.answer;
                     explanationHtml = `
-                        <div class="mt-6 p-4 sm:p-5 rounded-xl animate-pop-enter ${isRight ? 'bg-emerald-50/90 border-emerald-200' : 'bg-amber-50/90 border-amber-200'} border">
+                        <div class="mt-5 p-4 sm:p-5 rounded-xl animate-pop-enter ${isRight ? 'bg-emerald-50/90 border-emerald-200' : 'bg-amber-50/90 border-amber-200'} border">
                             <div class="flex items-center gap-2 font-bold text-sm ${isRight ? 'text-emerald-900' : 'text-amber-900'} mb-1.5">
                                 <i data-lucide="lightbulb" class="w-4 h-4 ${isRight ? 'text-emerald-600' : 'text-amber-600'}"></i>
                                 <span>${isRight ? 'Jawaban Kamu Benar!' : 'Jawaban Kamu Kurang Tepat'} • Kunci: ${optionLetters[item.answer]}</span>
                             </div>
-                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.explanation}</p>
+                            <p class="${explanationSizeClass} text-slate-700 leading-relaxed">${item.explanation}</p>
                         </div>
                     `;
                 }
 
                 qBody.innerHTML = `
-                    <div class="mb-5">
+                    <div class="mb-4 sm:mb-5">
                         <p class="${textSizeClass} font-semibold text-slate-900 leading-relaxed">${formattedQ}</p>
                         ${imageHtml}
                     </div>
-                    <div class="space-y-3">
+                    <div class="space-y-2.5 sm:space-y-3">
                         ${optionsHtml}
                     </div>
                     ${explanationHtml}
@@ -1345,7 +1347,7 @@
                                 <i data-lucide="book-open-check" class="w-4 h-4 text-sky-600"></i>
                                 <span>Pembahasan & Referensi Jawaban Uraian:</span>
                             </div>
-                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">${formattedSample}</div>
+                            <div class="${explanationSizeClass} text-slate-700 leading-relaxed">${formattedSample}</div>
                         </div>
                     `;
                 }
@@ -1364,7 +1366,7 @@
                         ${st.submitted ? 'readonly' : ''}
                         oninput="saveEssayInput(${eIdx}, this.value)"
                         placeholder="Tuliskan jawaban uraianmu di sini (opsional)..."
-                        class="w-full rounded-xl border border-slate-300 p-4 text-sm sm:text-base text-slate-800 ${st.submitted ? 'bg-slate-50 text-slate-600' : 'bg-white'} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        class="w-full rounded-xl border border-slate-300 p-3.5 sm:p-4 ${optionSizeClass} text-slate-800 ${st.submitted ? 'bg-slate-50 text-slate-600' : 'bg-white'} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                     >${savedEssay}</textarea>
                     ${sampleHtml}
                 `;
@@ -1385,7 +1387,7 @@
 
             const btnNext = document.getElementById('btn-next');
             if (currentIndex === totalAll - 1) {
-                btnNext.innerHTML = `<span>Selesai Navigasi</span><i data-lucide="check" class="w-4 h-4"></i>`;
+                btnNext.innerHTML = `<span>Selesai</span><i data-lucide="check" class="w-4 h-4"></i>`;
                 btnNext.onclick = () => {
                     if (window.innerWidth < 1024) {
                         toggleMobileNavDrawer();
@@ -1450,7 +1452,7 @@
                 const btn = document.createElement('button');
                 btn.type = "button";
                 btn.onclick = () => jumpToQuestion(i);
-                btn.className = `cbt-grid-btn h-8 rounded-md border flex items-center justify-center text-[11px] ${btnClass}`;
+                btn.className = `cbt-grid-btn h-7 rounded-md border flex items-center justify-center text-[10px] ${btnClass}`;
                 btn.innerHTML = `<span>${i + 1}</span>${subBadge}`;
                 pgGrid.appendChild(btn);
             }
@@ -1477,7 +1479,7 @@
                 const btn = document.createElement('button');
                 btn.type = "button";
                 btn.onclick = () => jumpToQuestion(globalIdx);
-                btn.className = `cbt-grid-btn h-8 rounded-md border flex items-center justify-center text-[11px] ${btnClass}`;
+                btn.className = `cbt-grid-btn h-7 rounded-md border flex items-center justify-center text-[10px] ${btnClass}`;
                 btn.innerHTML = `<span>${globalIdx + 1}</span>`;
                 essayGrid.appendChild(btn);
             }
