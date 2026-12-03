@@ -1181,6 +1181,30 @@
 
         function updateLandingBadges() {
             ['ski', 'sunda'].forEach(subj => {
+                const st = state[subj];
+                const badge = document.getElementById(`badge-status-${subj}`);
+                const scorePreview = document.getElementById(`score-preview-${subj}`);
+                if (!badge || !scorePreview) return;
+
+                if (st.submitted) {
+                    badge.textContent = "Selesai";
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                    scorePreview.textContent = `Nilai PG: ${st.score} / 100`;
+                    scorePreview.className = "text-xs font-bold text-emerald-700";
+                } else if (Object.keys(st.answers).length > 0) {
+                    badge.textContent = `Progres (${Object.keys(st.answers).length}/25)`;
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+                    scorePreview.textContent = "Belum Selesai";
+                    scorePreview.className = "text-xs font-semibold text-amber-700";
+                } else {
+                    badge.textContent = "Belum Dikerjakan";
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+                    scorePreview.textContent = "Skor Terbaik: -";
+                    scorePreview.className = "text-xs font-semibold text-slate-500";
+                }
+            });
+        }
+
         // Toggle Centered Minimalist Pop-up for Number Grid on Mobile
         function toggleMobileNavDrawer() {
             const panel = document.getElementById('cbt-nav-panel');
@@ -1252,6 +1276,8 @@
             } else {
                 typeLabel.textContent = "Uraian • Opsional (Tidak Dihitung Skor)";
                 typeLabel.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/80 text-slate-700";
+            }
+
             // Font size classes for question, options, textarea, and explanation
             const textSizeClass = fontSizeMode === 'sm' ? 'text-sm' : (fontSizeMode === 'lg' ? 'text-lg sm:text-xl' : 'text-base');
             const optionSizeClass = fontSizeMode === 'sm' ? 'text-xs sm:text-sm' : (fontSizeMode === 'lg' ? 'text-base sm:text-lg' : 'text-sm sm:text-base');
