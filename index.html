@@ -363,92 +363,70 @@
                 </div>
             </div>
 
-            <!-- Mobile Pop-up Backdrop -->
-            <div id="mobile-nav-backdrop" onclick="toggleMobileNavDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] lg:hidden"></div>
+            <!-- Mobile Pop-up Wrapper (Centered Flex Container) -->
+            <div id="mobile-nav-wrapper" onclick="if(event.target === this) toggleMobileNavDrawer()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 lg:contents">
 
-            <!-- RIGHT COLUMN / CENTERED MINIMALIST POP-UP: Compact CBT Number Matrix Panel -->
-            <aside id="cbt-nav-panel" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 lg:sticky lg:top-20">
-                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100">
-                    <h3 class="font-heading font-bold text-xs text-slate-900 flex items-center gap-1.5">
-                        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-blue-600"></i>
-                        Navigasi Nomor Soal
-                    </h3>
-                    <button type="button" onclick="toggleMobileNavDrawer()" class="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" title="Tutup">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                <!-- RIGHT COLUMN / CENTERED MINIMALIST POP-UP: Compact CBT Number Matrix Panel -->
+                <aside id="cbt-nav-panel" class="w-full max-w-[272px] lg:max-w-none bg-white rounded-2xl border border-slate-200/90 shadow-2xl lg:shadow-sm p-3 lg:p-3.5 lg:col-span-3 lg:sticky lg:top-20 animate-pop-enter lg:animate-none">
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
+                        <h3 class="font-heading font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-blue-600"></i>
+                            <span>Daftar Nomor</span>
+                        </h3>
+                        <button type="button" onclick="toggleMobileNavDrawer()" class="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" title="Tutup">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Pilihan Ganda Grid (1 - 25) -->
+                    <div class="mb-2">
+                        <div class="flex items-center justify-between text-[10px] mb-1">
+                            <span class="font-semibold text-slate-500 uppercase tracking-wider">Pilihan Ganda</span>
+                            <span id="nav-pg-counter" class="font-bold text-emerald-600">0/25</span>
+                        </div>
+                        <div id="grid-pg-numbers" class="grid grid-cols-5 gap-1">
+                            <!-- 1-25 compact buttons rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Uraian Grid (26 - 30) -->
+                    <div class="mb-2.5 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-[10px] mb-1">
+                            <span class="font-semibold text-slate-500 uppercase tracking-wider">Uraian</span>
+                            <span id="nav-essay-counter" class="font-bold text-slate-500">0/5</span>
+                        </div>
+                        <div id="grid-essay-numbers" class="grid grid-cols-5 gap-1">
+                            <!-- 26-30 compact buttons rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Minimalist Legend Keterangan Warna -->
+                    <div class="bg-slate-50/80 rounded-xl px-2 py-1.5 border border-slate-100 mb-2.5">
+                        <div id="legend-before-submit" class="flex items-center justify-between text-[10px] text-slate-600">
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></i>Isi</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i>Ragu</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-white border border-slate-300 inline-block"></i>Kosong</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full ring-2 ring-blue-600 inline-block"></i>Aktif</span>
+                        </div>
+                        <div id="legend-after-submit" class="hidden items-center justify-between text-[10px] text-slate-600">
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></i>Benar</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-600 inline-block"></i>Salah</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-sky-600 inline-block"></i>Uraian</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full ring-2 ring-blue-600 inline-block"></i>Aktif</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button (Only active when all 25 PG answered) -->
+                    <button id="btn-finish-exam" onclick="confirmSubmitExam()" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Selesai & Periksa</span>
                     </button>
-                </div>
+                    <p id="submit-hint-text" class="hidden lg:block text-[10px] text-center text-slate-500 mt-1.5 leading-snug">
+                        Selesaikan seluruh 25 soal PG untuk mengaktifkan tombol selesai.
+                    </p>
+                </aside>
 
-                <!-- Pilihan Ganda Grid (1 - 25) -->
-                <div class="mb-2.5">
-                    <div class="flex items-center justify-between text-[11px] mb-1">
-                        <span class="font-bold text-slate-700">Pilihan Ganda</span>
-                        <span id="nav-pg-counter" class="font-semibold text-emerald-600">0 / 25</span>
-                    </div>
-                    <div id="grid-pg-numbers" class="grid grid-cols-5 gap-1">
-                        <!-- 1-25 compact buttons rendered via JS -->
-                    </div>
-                </div>
-
-                <!-- Uraian Grid (26 - 30) -->
-                <div class="mb-2.5 pt-2 border-t border-slate-100">
-                    <div class="flex items-center justify-between text-[11px] mb-1">
-                        <span class="font-bold text-slate-700">Uraian (Opsional)</span>
-                        <span id="nav-essay-counter" class="font-semibold text-slate-500">0 / 5</span>
-                    </div>
-                    <div id="grid-essay-numbers" class="grid grid-cols-5 gap-1">
-                        <!-- 26-30 compact buttons rendered via JS -->
-                    </div>
-                </div>
-
-                <!-- Legend Keterangan Warna -->
-                <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80 mb-2.5">
-                    <div id="legend-before-submit" class="grid grid-cols-2 gap-1 text-[10px] text-slate-600">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block shrink-0"></span>
-                            <span>Terisi</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block shrink-0"></span>
-                            <span>Ragu-Ragu</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-white border border-slate-300 inline-block shrink-0"></span>
-                            <span>Kosong</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
-                            <span>Aktif</span>
-                        </div>
-                    </div>
-                    <div id="legend-after-submit" class="hidden grid-cols-2 gap-1 text-[10px] text-slate-600">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block shrink-0"></span>
-                            <span>Benar</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-rose-600 inline-block shrink-0"></span>
-                            <span>Salah</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-sky-600 inline-block shrink-0"></span>
-                            <span>Uraian</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
-                            <span>Aktif</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Submit Button (Only active when all 25 PG answered) -->
-                <button id="btn-finish-exam" onclick="confirmSubmitExam()" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                    <span>Selesai & Periksa Nilai</span>
-                </button>
-                <p id="submit-hint-text" class="text-[10px] text-center text-slate-500 mt-1.5 leading-snug">
-                    Selesaikan seluruh 25 soal PG untuk mengaktifkan tombol selesai.
-                </p>
-            </aside>
+            </div>
 
         </div>
     </section>
@@ -1207,23 +1185,9 @@
 
         // Toggle Centered Minimalist Pop-up for Number Grid on Mobile
         function toggleMobileNavDrawer() {
-            const panel = document.getElementById('cbt-nav-panel');
-            const backdrop = document.getElementById('mobile-nav-backdrop');
-            const mobileClasses = [
-                'fixed', 'top-1/2', 'left-1/2', '-translate-x-1/2', '-translate-y-1/2',
-                'z-50', 'w-[90vw]', 'max-w-[310px]', 'max-h-[82vh]', 'overflow-y-auto',
-                'shadow-2xl', 'border', 'border-slate-300', 'animate-pop-enter'
-            ];
-
-            if (panel.classList.contains('hidden')) {
-                panel.classList.remove('hidden');
-                backdrop.classList.remove('hidden');
-                panel.classList.add(...mobileClasses);
-            } else {
-                panel.classList.add('hidden');
-                backdrop.classList.add('hidden');
-                panel.classList.remove(...mobileClasses);
-            }
+            const wrapper = document.getElementById('mobile-nav-wrapper');
+            if (!wrapper) return;
+            wrapper.classList.toggle('hidden');
         }
 
         // Set Question & Option Text Size
@@ -1522,29 +1486,29 @@
 
             if (st.submitted) {
                 legendBefore.classList.add('hidden');
-                legendBefore.classList.remove('grid');
+                legendBefore.classList.remove('flex');
                 legendAfter.classList.remove('hidden');
-                legendAfter.classList.add('grid');
+                legendAfter.classList.add('flex');
 
                 btnFinish.disabled = true;
-                btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 cursor-default flex items-center justify-center gap-2";
-                btnFinish.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Ujian Telah Selesai</span>`;
+                btnFinish.className = "w-full py-2 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 cursor-default flex items-center justify-center gap-1.5";
+                btnFinish.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Selesai</span>`;
                 hintText.textContent = "Klik nomor soal di atas untuk meninjau kunci jawaban & pembahasan.";
             } else {
                 legendBefore.classList.remove('hidden');
-                legendBefore.classList.add('grid');
+                legendBefore.classList.add('flex');
                 legendAfter.classList.add('hidden');
-                legendAfter.classList.remove('grid');
+                legendAfter.classList.remove('flex');
 
                 if (answeredPgCount === totalMc) {
                     btnFinish.disabled = false;
-                    btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md cursor-pointer flex items-center justify-center gap-2 transition";
-                    btnFinish.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Selesai & Periksa Nilai</span>`;
+                    btnFinish.className = "w-full py-2 px-3 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm cursor-pointer flex items-center justify-center gap-1.5 transition";
+                    btnFinish.innerHTML = `<i data-lucide="send" class="w-3.5 h-3.5"></i><span>Selesai & Periksa</span>`;
                     hintText.innerHTML = `<span class="text-emerald-700 font-semibold">Semua 25 soal PG sudah terisi!</span> Klik tombol di atas untuk melihat nilai.`;
                 } else {
                     btnFinish.disabled = true;
-                    btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-2 transition";
-                    btnFinish.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Selesai & Periksa Nilai</span>`;
+                    btnFinish.className = "w-full py-2 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition";
+                    btnFinish.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Selesai & Periksa</span>`;
                     const sisa = totalMc - answeredPgCount;
                     hintText.textContent = `Kurang ${sisa} soal Pilihan Ganda lagi untuk mengaktifkan tombol selesai.`;
                 }
@@ -1572,9 +1536,9 @@
 
         function jumpToQuestion(idx) {
             currentIndex = idx;
-            // Close drawer on mobile when a number is tapped
-            const panel = document.getElementById('cbt-nav-panel');
-            if (window.innerWidth < 1024 && !panel.classList.contains('hidden')) {
+            // Close pop-up on mobile when a number is tapped
+            const wrapper = document.getElementById('mobile-nav-wrapper');
+            if (window.innerWidth < 1024 && wrapper && !wrapper.classList.contains('hidden')) {
                 toggleMobileNavDrawer();
             }
             renderCBT();
@@ -1628,9 +1592,9 @@
             st.submitted = true;
             currentIndex = 0;
 
-            // Close mobile drawer if open
-            const panel = document.getElementById('cbt-nav-panel');
-            if (window.innerWidth < 1024 && !panel.classList.contains('hidden')) {
+            // Close mobile pop-up if open
+            const wrapper = document.getElementById('mobile-nav-wrapper');
+            if (window.innerWidth < 1024 && wrapper && !wrapper.classList.contains('hidden')) {
                 toggleMobileNavDrawer();
             }
 
