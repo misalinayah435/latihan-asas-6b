@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Online ASAS Kelas VI — SKI & Bahasa Sunda</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .cbt-grid-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cbt-grid-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Animations */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes questionTransition {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @keyframes scalePop {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .animate-view-enter {
+            animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-q-enter {
+            animation: questionTransition 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-pop-enter {
+            animation: scalePop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .stagger-1 { animation-delay: 0.05s; }
+        .stagger-2 { animation-delay: 0.12s; }
+        .stagger-3 { animation-delay: 0.18s; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top CBT Header -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-inner">
+                    <i data-lucide="monitor-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-bold text-sm sm:text-base tracking-tight">CBT ASAS ONLINE</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 rounded">Simulasi ANBK/TKA</span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-400">MI Al Inayah • Kelas VI</p>
+                </div>
+            </div>
+
+            <!-- Right Header Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="header-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-xs text-slate-300">
+                    <i data-lucide="infinity" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Tanpa Batas Waktu</span>
+                </span>
+                <button id="btn-back-home" onclick="confirmBackHome()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Pilih Mapel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-amber-400 shrink-0"></i>
+        <p id="toast-message" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+
+    <!-- Custom Modal Dialog (No alert/confirm) -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-pop-enter">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-box" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modal-title" class="font-heading font-bold text-lg text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-6">Apakah Anda yakin?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: LANDING PAGE PILIH MATA PELAJARAN                 -->
+    <!-- ========================================================= -->
+    <section id="view-landing" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 animate-view-enter">
+        <!-- Hero Banner -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8 relative overflow-hidden animate-view-enter stagger-1">
+            <div class="absolute right-0 top-0 w-64 h-64 bg-blue-50 rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Computer Based Test (CBT) Latihan Mandiri
+                    </span>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                        Selamat Datang di Ruang Ujian CBT
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Silakan pilih mata pelajaran di bawah ini untuk memulai simulasi latihan soal. Antarmuka dirancang menyerupai ujian ANBK/TKA lengkap dengan navigasi nomor soal, penanda ragu-ragu, serta pembahasan otomatis.
+                    </p>
+                </div>
+
+                <!-- Rules Box -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:min-w-[270px] text-xs space-y-2">
+                    <p class="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                        <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-blue-600"></i>
+                        Ketentuan Pengerjaan:
+                    </p>
+                    <ul class="space-y-1.5 text-slate-600">
+                        <li class="flex items-start gap-2">
+                            <span class="text-blue-600 font-bold">•</span>
+                            <span><strong>25 Pilihan Ganda</strong> (Wajib diisi & dihitung skor 0–100).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-blue-600 font-bold">•</span>
+                            <span><strong>5 Soal Uraian</strong> (Opsional / tidak wajib & tidak dihitung skor).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-blue-600 font-bold">•</span>
+                            <span><strong>Bebas Waktu:</strong> Kerjakan dengan teliti tanpa batasan waktu.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject Cards Grid -->
+        <h3 class="font-heading font-bold text-base sm:text-lg text-slate-800 mb-4 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-blue-600"></i>
+            Pilih Mata Pelajaran Ujian
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Card 1: SKI -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition-all flex flex-col justify-between overflow-hidden group animate-view-enter stagger-2">
+                <div>
+                    <div class="h-2 bg-gradient-to-r from-emerald-600 to-teal-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <i data-lucide="moon-star" class="w-6 h-6"></i>
+                            </div>
+                            <span id="badge-status-ski" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                Belum Dikerjakan
+                            </span>
+                        </div>
+                        <h4 class="font-heading font-bold text-xl text-slate-900 mb-1.5">Sejarah Kebudayaan Islam (SKI)</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                            Disusun sesuai Kisi-Kisi ASAS Ganjil Kelas 6B: Peran dakwah, silsilah, karya seni, dan nilai keteladanan Sunan Gresik, Sunan Ampel, Sunan Giri, Sunan Bonang, & Sunan Drajat.
+                        </p>
+                        <div class="flex flex-wrap gap-2 text-xs text-slate-500">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-600"></i> 25 PG
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> 5 Uraian (Opsional)
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-amber-600"></i> Ilustrasi Soal
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <span id="score-preview-ski" class="text-xs font-semibold text-slate-500">Skor Terbaik: -</span>
+                    <button onclick="startExam('ski')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                        <span>Mulai Ujian SKI</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Bahasa Sunda -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all flex flex-col justify-between overflow-hidden group animate-view-enter stagger-3">
+                <div>
+                    <div class="h-2 bg-gradient-to-r from-indigo-600 to-sky-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <i data-lucide="feather" class="w-6 h-6"></i>
+                            </div>
+                            <span id="badge-status-sunda" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                Belum Dikerjakan
+                            </span>
+                        </div>
+                        <h4 class="font-heading font-bold text-xl text-slate-900 mb-1.5">Pangajaran Basa Sunda</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                            Disusun sesuai Kisi-Kisi ASAS Ganjil Kelas 6B: Carita pondok (carpon), rarangkén tengah (-ar-/-al-), kecap pananya, kecap sangaran, pupuh, téks biografi, & inohong Sunda.
+                        </p>
+                        <div class="flex flex-wrap gap-2 text-xs text-slate-500">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-indigo-600"></i> 25 PG
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> 5 Uraian (Opsional)
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-amber-600"></i> Ilustrasi Soal
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <span id="score-preview-sunda" class="text-xs font-semibold text-slate-500">Skor Terbaik: -</span>
+                    <button onclick="startExam('sunda')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        <span>Mulai Ujian B. Sunda</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: CBT EXAM INTERFACE (ALA ANBK / TKA)               -->
+    <!-- ========================================================= -->
+    <section id="view-cbt" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        
+        <!-- Result Score Banner (Appears after submit) -->
+        <div id="result-summary-banner" class="hidden mb-5 bg-white rounded-2xl border-2 border-emerald-500 p-4 sm:p-6 shadow-md animate-pop-enter">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[10px] font-bold uppercase">Nilai PG</span>
+                        <span id="result-final-score" class="font-heading font-extrabold text-2xl leading-none">100</span>
+                    </div>
+                    <div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">
+                            <i data-lucide="award" class="w-3.5 h-3.5"></i> Ujian Selesai Diperiksa
+                        </span>
+                        <h3 id="result-detail-text" class="font-heading font-bold text-base sm:text-lg text-slate-900">
+                            Benar 25 dari 25 Soal Pilihan Ganda
+                        </h3>
+                        <p class="text-xs text-slate-500">Catatan: Soal uraian bersifat latihan mandiri dan tidak memengaruhi skor akhir. Klik nomor soal di panel kanan/bawah untuk melihat pembahasan.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button onclick="retryCurrentSubject()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Ulangi Mapel Ini
+                    </button>
+                    <button onclick="goHomeDirectly()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition">
+                        <i data-lucide="grid" class="w-4 h-4"></i>
+                        Ganti Mapel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CBT Main Two-Column Layout (Desktop) / Stacked (Mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- LEFT COLUMN: Question Display Area (9 cols on lg for spacious reading) -->
+            <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <!-- Question Sub-header -->
+                <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="cbt-q-badge" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-600 text-white">
+                            SOAL NO. 1
+                        </span>
+                        <span id="cbt-q-type-label" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/80 text-slate-700">
+                            Pilihan Ganda (Wajib)
+                        </span>
+                    </div>
+
+                    <!-- Font Size & Mobile Drawer Trigger -->
+                    <div class="flex items-center gap-2">
+                        <div class="hidden sm:flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
+                            <button onclick="setFontSize('sm')" class="px-2 py-1 rounded hover:bg-slate-100 font-medium text-slate-600" title="Teks Kecil">A-</button>
+                            <button onclick="setFontSize('base')" class="px-2 py-1 rounded hover:bg-slate-100 font-semibold text-slate-800" title="Teks Normal">A</button>
+                            <button onclick="setFontSize('lg')" class="px-2 py-1 rounded hover:bg-slate-100 font-bold text-slate-900" title="Teks Besar">A+</button>
+                        </div>
+                        <button onclick="toggleMobileNavDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            <span>Daftar Soal (<span id="mobile-answered-count">0/25</span>)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question Body -->
+                <div id="cbt-question-body" class="p-4 sm:p-7 flex-1 text-base">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- CBT Bottom Navigation Controls (ANBK Style) -->
+                <div class="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <!-- Ragu-Ragu Checkbox Button (Only for PG before submit) -->
+                    <button id="btn-doubt" onclick="toggleDoubt()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm transition">
+                        <span id="doubt-checkbox-icon" class="w-4 h-4 rounded bg-white border border-amber-700 flex items-center justify-center"></span>
+                        <span>Ragu-Ragu</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                        <span>Berikutnya</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Compact CBT Number Matrix Panel (3 cols on lg) -->
+            <aside id="cbt-nav-panel" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sticky top-20">
+                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100">
+                    <h3 class="font-heading font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-blue-600"></i>
+                        Navigasi Nomor Soal
+                    </h3>
+                    <button onclick="toggleMobileNavDrawer()" class="lg:hidden text-slate-400 hover:text-slate-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Pilihan Ganda Grid (1 - 25) -->
+                <div class="mb-3">
+                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                        <span class="font-bold text-slate-700">Pilihan Ganda</span>
+                        <span id="nav-pg-counter" class="font-semibold text-emerald-600">0 / 25</span>
+                    </div>
+                    <div id="grid-pg-numbers" class="grid grid-cols-5 gap-1.5">
+                        <!-- 1-25 compact buttons rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Uraian Grid (26 - 30) -->
+                <div class="mb-3 pt-2.5 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                        <span class="font-bold text-slate-700">Uraian (Opsional)</span>
+                        <span id="nav-essay-counter" class="font-semibold text-slate-500">0 / 5</span>
+                    </div>
+                    <div id="grid-essay-numbers" class="grid grid-cols-5 gap-1.5">
+                        <!-- 26-30 compact buttons rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Legend Keterangan Warna -->
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 mb-3">
+                    <p class="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Keterangan Kotak:</p>
+                    <div id="legend-before-submit" class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-600">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-emerald-600 inline-block shrink-0"></span>
+                            <span>Terisi</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-amber-400 inline-block shrink-0"></span>
+                            <span>Ragu-Ragu</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block shrink-0"></span>
+                            <span>Kosong</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
+                    <div id="legend-after-submit" class="hidden grid-cols-2 gap-1.5 text-[10px] text-slate-600">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-emerald-600 inline-block shrink-0"></span>
+                            <span>Benar</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-rose-600 inline-block shrink-0"></span>
+                            <span>Salah</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-sky-600 inline-block shrink-0"></span>
+                            <span>Uraian</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-white ring-2 ring-blue-600 inline-block shrink-0"></span>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button (Only active when all 25 PG answered) -->
+                <button id="btn-finish-exam" onclick="confirmSubmitExam()" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Selesai & Periksa Nilai</span>
+                </button>
+                <p id="submit-hint-text" class="text-[10px] text-center text-slate-500 mt-1.5 leading-snug">
+                    Selesaikan seluruh 25 soal PG untuk mengaktifkan tombol selesai.
+                </p>
+            </aside>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+        <p>Sistem Simulasi CBT ASAS Kelas VI • MI Al Inayah • Tampilan Adaptif Mobile & Desktop</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: BANK SOAL BARU & ENGINE CBT                   -->
+    <!-- ========================================================= -->
+    <script>
+        // Kumpulan Ilustrasi SVG Tematik Sesuai Kisi-Kisi
+        const illustrations = {
+            gotongRoyongMasjid: `
+                <div class="my-3.5 p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50,42 Q70,18 90,42 Z" fill="#059669"/>
+                        <rect x="45" y="42" width="50" height="36" fill="#d1fae5" stroke="#065f46" stroke-width="2"/>
+                        <rect x="64" y="56" width="12" height="22" fill="#065f46"/>
+                        <circle cx="25" cy="58" r="5" fill="#1e293b"/>
+                        <rect x="20" y="64" width="10" height="14" rx="2" fill="#2563eb"/>
+                        <circle cx="115" cy="58" r="5" fill="#1e293b"/>
+                        <rect x="110" y="64" width="10" height="14" rx="2" fill="#d97706"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-emerald-900 mb-0.5">Ilustrasi Warga Ngawangun Masjid</p>
+                        <p>Bapa-bapa babarengan ngangkat bahan wangunan, sedengkeun ibu-ibu nataharkeun kadaharan di buruan masjid.</p>
+                    </div>
+                </div>
+            `,
+            manukPiitSawah: `
+                <div class="my-3.5 p-3.5 bg-amber-50/80 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="68" width="120" height="22" rx="3" fill="#84cc16"/>
+                        <path d="M25,68 L28,56 M40,68 L42,56 M55,68 L57,56 M95,68 L97,56 M110,68 L112,56" stroke="#3f6212" stroke-width="2"/>
+                        <path d="M35,32 Q42,24 48,32 Q54,24 61,32" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+                        <path d="M68,22 Q75,14 81,22 Q87,14 94,22" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+                        <path d="M88,38 Q94,30 100,38 Q106,30 112,38" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-amber-900 mb-0.5">Ilustrasi Manuk Piit di Sawah</p>
+                        <p>Sakumpulan manuk piit haliber ka luhur waktu nempo patani ngaliwat di galeungan sawah.</p>
+                    </div>
+                </div>
+            `,
+            wayangGolek: `
+                <div class="my-3.5 p-3.5 bg-indigo-50/80 border border-indigo-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M54,28 Q70,12 86,28 L82,36 L58,36 Z" fill="#1e293b"/>
+                        <circle cx="70" cy="46" r="12" fill="#dc2626"/>
+                        <circle cx="66" cy="44" r="2" fill="#ffffff"/>
+                        <circle cx="74" cy="44" r="2" fill="#ffffff"/>
+                        <path d="M52,60 L88,60 L82,84 L58,84 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+                        <line x1="70" y1="84" x2="70" y2="95" stroke="#78350f" stroke-width="3"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-indigo-900 mb-0.5">Ilustrasi Pagelaran Wayang Golék</p>
+                        <p>Kasenian tradisional Sunda anu dipintonkeun ku maestro dalang Asép Sunandar Sunarya kalawan tokoh ikonik Si Cepot.</p>
+                    </div>
+                </div>
+            `,
+            waditraSunda: `
+                <div class="my-3.5 p-3.5 bg-sky-50/80 border border-sky-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22,64 L118,64 L108,82 L32,82 Z" fill="#92400e"/>
+                        <line x1="35" y1="60" x2="105" y2="60" stroke="#f59e0b" stroke-width="1.5"/>
+                        <line x1="38" y1="56" x2="102" y2="56" stroke="#f59e0b" stroke-width="1.5"/>
+                        <rect x="32" y="28" width="76" height="7" rx="3.5" fill="#d97706"/>
+                        <circle cx="48" cy="31.5" r="1.5" fill="#451a03"/>
+                        <circle cx="58" cy="31.5" r="1.5" fill="#451a03"/>
+                        <circle cx="68" cy="31.5" r="1.5" fill="#451a03"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-sky-900 mb-0.5">Ilustrasi Waditra Kacapi & Suling</p>
+                        <p>Alat musik tradisional Sunda anu sok dipaké pikeun mirig (ngiringan) nembangkeun pupuh Sunda.</p>
+                    </div>
+                </div>
+            `,
+            gamelanBonang: `
+                <div class="my-3.5 p-3.5 bg-amber-50/80 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="14" y="50" width="112" height="24" rx="4" fill="#92400e"/>
+                        <ellipse cx="38" cy="48" rx="14" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+                        <circle cx="38" cy="45" r="4" fill="#fef3c7"/>
+                        <ellipse cx="70" cy="48" rx="14" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+                        <circle cx="70" cy="45" r="4" fill="#fef3c7"/>
+                        <ellipse cx="102" cy="48" rx="14" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+                        <circle cx="102" cy="45" r="4" fill="#fef3c7"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-amber-900 mb-0.5">Ilustrasi Perangkat Gamelan Bonang</p>
+                        <p>Alat musik tradisional berpencon yang dimodifikasi oleh Sunan Bonang sebagai sarana dakwah Islam di pesisir Tuban.</p>
+                    </div>
+                </div>
+            `,
+            pesantrenAmpel: `
+                <div class="my-3.5 p-3.5 bg-teal-50/80 border border-teal-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <svg class="w-24 h-20 shrink-0" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="70,15 35,38 105,38" fill="#0f766e"/>
+                        <polygon points="70,28 28,50 112,50" fill="#115e59"/>
+                        <rect x="38" y="50" width="64" height="32" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+                        <rect x="62" y="62" width="16" height="20" fill="#0f766e"/>
+                    </svg>
+                    <div class="text-xs text-slate-600">
+                        <p class="font-bold text-teal-900 mb-0.5">Ilustrasi Masjid & Pesantren Nusantara</p>
+                        <p>Arsitektur atap tumpang khas masjid pesantren awal di Jawa yang menjadi pusat pengaderan para ulama dan dai.</p>
+                    </div>
+                </div>
+            `
+        };
+
+        // BANK SOAL 100% MENGIKUTI KISI-KISI NO. 1 - 30 (PG 25 & URAIAN 5)
+        const quizDatabase = {
+            ski: {
+                title: "Sejarah Kebudayaan Islam (SKI)",
+                shortName: "SKI",
+                mc: [
+                    // No. 1: Nama asli/julukan Sunan Gresik sebagai pelopor pertama dakwah Islam
+                    {
+                        q: "Ulama besar yang menjadi pelopor pertama penyebaran agama Islam di Pulau Jawa dan dikenal dengan julukan Sunan Gresik memiliki nama asli...",
+                        options: ["Maulana Malik Ibrahim", "Raden Rahmat", "Raden Paku", "Raden Makdum Ibrahim"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 1: Sunan Gresik bernama asli Syekh Maulana Malik Ibrahim. Beliau merupakan anggota Wali Songo paling senior yang merintis dakwah Islam di tanah Jawa."
+                    },
+                    // No. 2: Nilai keteladanan pendekatan dakwah sosial dan kesantunan Sunan Gresik
+                    {
+                        q: "Dalam berdakwah di tengah masyarakat Gresik yang masih memeluk kepercayaan lama, Sunan Gresik selalu bersikap ramah, tidak memaksa, dan peduli pada rakyat kecil. Nilai keteladanan utama yang dapat kita petik adalah...",
+                        options: [
+                            "Menyampaikan kebaikan dengan kesantunan akhlak, keramahan, dan kepedulian sosial",
+                            "Menggunakan kekuasaan politik untuk menaklukkan penduduk",
+                            "Menghindari interaksi dengan masyarakat yang berbeda keyakinan",
+                            "Mengutamakan keuntungan dagang pribadi di atas kepentingan warga"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 2: Keteladanan Sunan Gresik adalah dakwah bil-hal dan bil-hikmah yang mengedepankan kesantunan akhlak, keramahan, serta kepedulian sosial."
+                    },
+                    // No. 3: Peran Sunan Gresik dalam mengatasi kesulitan pangan rakyat jelata
+                    {
+                        q: "Ketika wilayah Gresik dilanda musim kemarau panjang dan kesulitan bahan makanan, peran nyata Sunan Gresik untuk membantu rakyat jelata adalah...",
+                        options: [
+                            "Membuka lahan pertanian, mengajarkan sistem pengairan (irigasi), dan menyediakan kebutuhan pokok murah",
+                            "Membangun benteng pertahanan di sepanjang pelabuhan",
+                            "Memindahkan seluruh penduduk ke luar Pulau Jawa",
+                            "Mengumpulkan upeti dari para petani desa"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 3: Sunan Gresik mengatasi kesulitan pangan rakyat dengan membuka pertanian, mengajarkan teknik irigasi, serta berdagang kebutuhan pokok secara jujur dan murah."
+                    },
+                    // No. 4: Tahun wafatnya Sunan Gresik di Gresik, Jawa Timur
+                    {
+                        q: "Setelah mengabdikan hidupnya menyebarkan ajaran Islam dan membina masyarakat di Jawa Timur, Sunan Gresik wafat dan dimakamkan di Gapura Wetan, Gresik pada tahun...",
+                        options: ["1419 Masehi", "1478 Masehi", "1506 Masehi", "1521 Masehi"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 4: Berdasarkan prasasti pada batu nisan makamnya di Gresik (822 H), Sunan Gresik wafat pada tanggal 12 Rabiul Awal 822 H atau bertepatan dengan tahun 1419 Masehi."
+                    },
+                    // No. 5: Gelar dan lokasi berdirinya pondok pesantren pertama oleh Sunan Ampel
+                    {
+                        q: "Raden Rahmat mendirikan pusat pendidikan pondok pesantren pertama di Jawa Timur yang berlokasi di Ampel Denta, Surabaya. Oleh masyarakat beliau dikenal dengan gelar...",
+                        image: illustrations.pesantrenAmpel,
+                        options: ["Sunan Ampel", "Sunan Giri", "Sunan Bonang", "Sunan Drajat"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 5: Raden Rahmat bergelar Sunan Ampel karena mendirikan masjid dan pondok pesantren pertama di kawasan Ampel Denta, Surabaya."
+                    },
+                    // No. 6: Arti dari unsur falsafah Moh Main dalam ajaran Moh Limo
+                    {
+                        q: "Dalam falsafah moral 'Moh Limo' yang diajarkan oleh Sunan Ampel untuk memperbaiki akhlak masyarakat, ajaran 'Moh Main' memiliki arti larangan untuk...",
+                        options: [
+                            "Melakukan segala bentuk perjudian dan taruhan",
+                            "Mengambil barang milik orang lain (mencuri)",
+                            "Meminum minuman keras yang memabukkan",
+                            "Menggunakan obat-obatan terlarang (candu)"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 6: Dalam bahasa Jawa, 'main' merujuk pada perbuatan berjudi. Jadi 'Moh Main' berarti tidak mau berjudi."
+                    },
+                    // No. 7: Dampak strategis pendirian pesantren Ampel Denta terhadap pengaderan ulama
+                    {
+                        q: "Pendirian Pondok Pesantren Ampel Denta oleh Sunan Ampel memiliki dampak strategis bagi perkembangan Islam di Nusantara karena...",
+                        options: [
+                            "Menjadi pusat pengaderan para ulama dan dai besar yang kelak menyebarkan Islam ke penjuru Nusantara",
+                            "Menjadi pusat pelatihan prajurit perang Kerajaan Majapahit",
+                            "Berfungsi sebagai pelabuhan bongkar muat barang impor",
+                            "Hanya menerima santri yang berasal dari luar Pulau Jawa"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 7: Pesantren Ampel Denta melahirkan kader-kader ulama dan Wali Songo generasi berikutnya (seperti Sunan Giri, Sunan Bonang, Sunan Drajat, dan Raden Fatah)."
+                    },
+                    // No. 8: Mengelompokkan pernyataan yang benar mengenai biografi dan silsilah Sunan Ampel
+                    {
+                        q: "Perhatikan pernyataan berikut ini!\n(1) Memiliki nama asli Raden Rahmat.\n(2) Merupakan putra dari Syekh Ibrahim Asmarakandi.\n(3) Pencetus ajaran falsafah Moh Limo.\n(4) Mendirikan padepokan di wilayah Lamongan.\nPernyataan yang benar mengenai biografi dan silsilah Sunan Ampel ditunjukkan oleh nomor...",
+                        options: ["(1), (2), dan (3)", "(1), (2), dan (4)", "(2), (3), dan (4)", "(1) dan (4) saja"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 8: Sunan Ampel bernama asli Raden Rahmat (1), putra dari Syekh Ibrahim Asmarakandi (2), dan pencetus ajaran Moh Limo (3). Sedangkan padepokan di Lamongan didirikan oleh Sunan Drajat."
+                    },
+                    // No. 9: Pusat kekuasaan dan pendidikan agama yang dipimpin oleh Sunan Giri
+                    {
+                        q: "Raden Paku atau Sunan Giri mendirikan pusat pendidikan agama Islam sekaligus pusat pemerintahan di wilayah perbukitan Gresik yang dikenal dengan nama...",
+                        options: ["Giri Kedaton", "Ampel Denta", "Demak Bintoro", "Pajang Pengging"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 9: Sunan Giri mendirikan pusat pendidikan dan pemerintahan di kawasan perbukitan Sidomukti, Gresik yang bernama Giri Kedaton."
+                    },
+                    // No. 10: Karya media permainan edukatif tradisional ciptaan Sunan Giri
+                    {
+                        q: "Dalam mendekati kalangan anak-anak dan remaja agar mencintai ajaran Islam dengan gembira, Sunan Giri menciptakan permainan edukatif tradisional berupa...",
+                        options: [
+                            "Cublak-Cublak Suweng dan Jamuran",
+                            "Layang-layang dan Egrang",
+                            "Congklak dan Bekel",
+                            "Engklek dan Petak Umpet"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 10: Sunan Giri menciptakan permainan edukatif sekaligus tembang dolanan anak seperti Cublak-Cublak Suweng, Jamuran, dan Jelungan."
+                    },
+                    // No. 11: Silsilah kedua orang tua Sunan Giri
+                    {
+                        q: "Berdasarkan catatan silsilah sejarah Wali Songo, Raden Paku (Sunan Giri) merupakan putra dari pasangan...",
+                        options: [
+                            "Syekh Maulana Ishak dan Putri Sekardadu",
+                            "Sunan Ampel dan Nyi Ageng Manila",
+                            "Maulana Malik Ibrahim dan Putri Campa",
+                            "Sunan Bonang dan Dewi Murtasiyah"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 11: Sunan Giri (Raden Paku) adalah putra dari ulama besar asal Malaka bernama Syekh Maulana Ishak dengan Putri Sekardadu (putri Raja Blambangan)."
+                    },
+                    // No. 12: Peran Giri Kedaton sebagai pusat pemerintahan dan kekuasaan politik
+                    {
+                        q: "Selain sebagai lembaga pesantren dan pusat penyiaran Islam, Giri Kedaton di bawah kepemimpinan Sunan Giri juga berkembang menjadi...",
+                        options: [
+                            "Pusat pemerintahan dan kekuasaan politik yang disegani di Jawa Timur",
+                            "Pusat pembuatan senjata meriam kerajaan",
+                            "Pelabuhan transit kapal dagang Portugis",
+                            "Tempat pengasingan para bangsawan Majapahit"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 12: Giri Kedaton tidak hanya menjadi pusat pendidikan agama, tetapi juga berfungsi sebagai pusat pemerintahan/kerajaan kecil yang berdaulat sehingga Sunan Giri bergelar Prabu Satmata."
+                    },
+                    // No. 13: Hubungan kekerabatan Sunan Bonang sebagai putra dari Sunan Ampel
+                    {
+                        q: "Raden Makdum Ibrahim atau Sunan Bonang memiliki hubungan kekerabatan yang sangat dekat dengan pendiri Pesantren Ampel Denta, yaitu sebagai...",
+                        options: [
+                            "Putra kandung dari Sunan Ampel",
+                            "Adik kandung dari Sunan Gresik",
+                            "Kakek dari Sunan Ampel",
+                            "Paman dari Sunan Maulana Malik Ibrahim"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 13: Sunan Bonang (Raden Makdum Ibrahim) adalah putra keempat dari pasangan Sunan Ampel (Raden Rahmat) dan Nyi Ageng Manila."
+                    },
+                    // No. 14: Karya seni tembang suci penyembuh hati ciptaan Sunan Bonang
+                    {
+                        q: "Sunan Bonang sangat mahir menggubah karya sastra suluk dan tembang macapat bernapaskan tauhid. Tembang suci ciptaan beliau yang berisi lima nasihat penyembuh hati berjudul...",
+                        options: ["Tombo Ati", "Ilir-Ilir", "Gundul-Gundul Pacul", "Sluku-Sluku Bathok"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 14: Tembang Tombo Ati (Obat Hati) merupakan karya fenomenal Sunan Bonang yang mengajarkan lima amalan penenang jiwa."
+                    },
+                    // No. 15: Perangkat alat musik tradisional yang dimodifikasi oleh Sunan Bonang
+                    {
+                        q: "Perhatikan ilustrasi perangkat gamelan berikut! Alat musik tradisional berpencon yang dimodifikasi dan dimainkan oleh Sunan Bonang untuk menarik simpati masyarakat Tuban adalah...",
+                        image: illustrations.gamelanBonang,
+                        options: ["Gamelan Bonang", "Angklung Bambu", "Rebab Gesek", "Sasando Dawai"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 15: Sunan Bonang memodifikasi perangkat gamelan Jawa khususnya instrumen 'bonang' agar alunannya selaras dengan selera seni masyarakat setempat."
+                    },
+                    // No. 16: Sikap kebijaksanaan Sunan Bonang dalam memasukkan nilai Islam ke dalam seni lokal
+                    {
+                        q: "Masyarakat pesisir Tuban saat itu sangat gemar berkumpul menikmati pertunjukan seni tradisional. Sikap kebijaksanaan Sunan Bonang dalam berdakwah menghadapi kondisi tersebut adalah...",
+                        options: [
+                            "Merangkul kesenian lokal dengan mengganti syair-syairnya menggunakan nilai keislaman secara santun",
+                            "Melarang seluruh warga memainkan alat musik tradisional",
+                            "Membubarkan setiap acara kesenian rakyat secara paksa",
+                            "Menutup diri dari pergaulan masyarakat pesisir"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 16: Sunan Bonang menunjukkan kebijaksanaan budaya (akulturasi) dengan mempertahankan media seni yang disukai warga namun mengisi syairnya dengan ajaran tauhid."
+                    },
+                    // No. 17: Wilayah utama pusat dakwah Sunan Drajat di pesisir utara Jawa Timur
+                    {
+                        q: "Wilayah utama yang menjadi pusat kegiatan dakwah dan pembinaan masyarakat oleh Sunan Drajat di pesisir utara Jawa Timur terletak di daerah...",
+                        options: ["Drajat, Paciran, Lamongan", "Ampel Denta, Surabaya", "Giri Kedaton, Gresik", "Gunung Muria, Kudus"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 17: Sunan Drajat memusatkan dakwahnya di Desa Drajat, Kecamatan Paciran, Kabupaten Lamongan, pesisir utara Jawa Timur."
+                    },
+                    // No. 18: Mengaplikasikan pesan moral sosial dari suluk terkenal Sunan Drajat (Manehana teken...)
+                    {
+                        q: "Perhatikan suluk terkenal dari Sunan Drajat: 'Manehana teken marang wong kang wuto, manehana mangan marang wong kang luwe'. Pengaplikasian pesan moral sosial dari ajaran tersebut dalam kehidupan sehari-hari adalah...",
+                        options: [
+                            "Mengajari teman yang kesulitan belajar dan berbagi makanan kepada tetangga yang kelaparan",
+                            "Membagikan kayu bakar secara gratis kepada pedagang",
+                            "Menjual tongkat kayu di pasar tradisional",
+                            "Menimbun bahan makanan saat musim panen tiba"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 18: 'Manehana teken marang wong kang wuto' bermakna memberi ilmu/bimbingan kepada yang belum tahu, sedangkan 'manehana mangan marang wong kang luwe' berarti memberi makan orang yang kelaparan."
+                    },
+                    // No. 19: Bentuk pusat kesejahteraan sosial dan penampungan fakir miskin yang didirikan Sunan Drajat
+                    {
+                        q: "Sebagai wujud nyata kepedulian terhadap nasib kaum dhuafa, anak yatim, dan fakir miskin, Sunan Drajat mendirikan pusat kesejahteraan sosial dan pesantren rakyat di daerah...",
+                        options: ["Dalem Duwur, Drajat, Paciran", "Keraton Demak Bintoro", "Pelabuhan Sunda Kelapa", "Kadipaten Blambangan"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 19: Sunan Drajat mendirikan padepokan dan pusat kesejahteraan sosial (penampungan dan pembinaan kemandirian fakir miskin/anak yatim) di Dalem Duwur, Desa Drajat, Paciran, Lamongan."
+                    },
+                    // No. 20: Nama kecil Sunan Drajat sebelum mendapat gelar kewalian
+                    {
+                        q: "Sebelum dikenal luas dengan gelar kewalian Sunan Drajat di pesisir Lamongan, nama kecil beliau adalah...",
+                        options: ["Raden Qosim", "Raden Paku", "Raden Rahmat", "Raden Sahid"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 20: Nama kecil Sunan Drajat adalah Raden Qosim (juga dikenal dengan gelar Syarifuddin)."
+                    },
+                    // No. 21: Menyimpulkan karakter utama metode dakwah damai dan fleksibel yang digunakan para Wali Songo
+                    {
+                        q: "Sunan Gresik berdakwah lewat pertanian dan pengobatan, Sunan Ampel lewat pesantren, Sunan Giri lewat permainan anak, dan Sunan Bonang lewat gamelan. Kesimpulan utama dari ragam metode dakwah Wali Songo tersebut adalah...",
+                        options: [
+                            "Dakwah Islam dilakukan secara damai, fleksibel, bijaksana, dan menyesuaikan kebutuhan masyarakat",
+                            "Para wali menggunakan kekuatan militer untuk menundukkan penduduk",
+                            "Penyebaran Islam hanya ditujukan untuk golongan bangsawan",
+                            "Para wali menolak seluruh bentuk kebudayaan lokal Nusantara"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 21: Karakter utama dakwah Wali Songo adalah damai, fleksibel, santun, dan kontekstual sesuai kondisi sosial budaya masyarakat setempat."
+                    },
+                    // No. 22: Mengaitkan aksi nyata kegiatan bakti sosial di madrasah dengan keteladanan dakwah Sunan Drajat
+                    {
+                        q: "Siswa-siswi MI Al Inayah mengadakan kegiatan bakti sosial dengan mengumpulkan paket sembako dan santunan untuk anak yatim piatu di sekitar madrasah. Aksi nyata tersebut paling erat kaitannya dengan keteladanan dakwah...",
+                        options: ["Sunan Drajat", "Sunan Bonang", "Sunan Kalijaga", "Sunan Kudus"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 22: Kepedulian menyantuni anak yatim piatu dan membantu fakir miskin (bakti sosial) merupakan ciri utama keteladanan dakwah Sunan Drajat."
+                    },
+                    // No. 23: Menghubungkan perilaku jujur dan menolak kecurangan dengan ajaran moral Moh Maling
+                    {
+                        q: "Saat menemukan dompet milik teman yang terjatuh di halaman madrasah, Ahmad segera mengembalikannya kepada pemiliknya serta menolak keras perbuatan mencontek saat ujian. Sikap jujur Ahmad sesuai dengan pengamalan falsafah...",
+                        options: [
+                            "Moh Maling dari ajaran Sunan Ampel",
+                            "Gamelan Bonang dari Sunan Bonang",
+                            "Cublak-Cublak Suweng dari Sunan Giri",
+                            "Suluk Wujil dari Sunan Bonang"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 23: Falsafah 'Moh Maling' (tidak mau mencuri/mengambil hak orang lain) mengajarkan nilai kejujuran dan menjaga amanah."
+                    },
+                    // No. 24: Memvalidasi kebenaran pasangan nama asli dan julukan para tokoh Wali Songo
+                    {
+                        q: "Perhatikan tabel pasangan nama asli dan julukan Wali Songo berikut!\n1) Maulana Malik Ibrahim = Sunan Gresik\n2) Raden Rahmat = Sunan Ampel\n3) Raden Paku = Sunan Giri\n4) Raden Qosim = Sunan Bonang\nPasangan yang tepat ditunjukkan oleh nomor...",
+                        options: ["1, 2, dan 3", "1, 2, dan 4", "2, 3, dan 4", "1 dan 4 saja"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 24: Nomor 1, 2, dan 3 benar. Nomor 4 salah karena Raden Qosim adalah nama asli Sunan Drajat (sedangkan Sunan Bonang bernama asli Raden Makdum Ibrahim)."
+                    },
+                    // No. 25: Menganalisis faktor utama penyebab keberhasilan dakwah damai Wali Songo di Nusantara
+                    {
+                        q: "Islam dapat berkembang pesat di Pulau Jawa dan diterima dengan tangan terbuka oleh masyarakat luas dalam waktu relatif singkat. Faktor utama yang menyebabkan keberhasilan dakwah damai Wali Songo tersebut adalah...",
+                        options: [
+                            "Keluhuran akhlak, kebijaksanaan dalam merangkul budaya, dan ketulusan membantu kesulitan rakyat",
+                            "Bantuan pasukan bersenjata dari kerajaan asing",
+                            "Paksaan kepada seluruh penduduk desa",
+                            "Pembagian harta kekayaan secara besar-besaran"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 25: Keberhasilan dakwah Wali Songo didukung oleh akhlakul karimah, pendekatan budaya yang santun, serta kepedulian sosial yang tulus."
+                    }
+                ],
+                essay: [
+                    // No. 26: Menjelaskan dua bentuk pendekatan atau strategi dakwah Sunan Gresik dalam menarik simpati masyarakat
+                    {
+                        q: "Jelaskan dua bentuk pendekatan atau strategi dakwah yang digunakan Sunan Gresik (Maulana Malik Ibrahim) dalam menarik simpati masyarakat Gresik!",
+                        sampleAnswer: "1. Pendekatan Sosial Ekonomi: Berdagang kebutuhan pokok dengan jujur dan harga terjangkau, serta mengajari warga teknik bertani dan pengairan (irigasi) untuk mengatasi krisis pangan.\n2. Pendekatan Kesehatan & Kesantunan: Membuka pengobatan gratis bagi warga yang sakit serta bergaul dengan ramah tanpa membedakan kasta."
+                    },
+                    // No. 27: Menyebutkan tiga contoh perilaku tercela yang harus dihindari berdasarkan falsafah Moh Limo
+                    {
+                        q: "Sebutkan tiga contoh perilaku tercela yang harus dihindari oleh umat Islam berdasarkan falsafah 'Moh Limo' ajaran Sunan Ampel beserta artinya!",
+                        sampleAnswer: "1. Moh Main: Tidak mau berjudi.\n2. Moh Maling: Tidak mau mencuri atau berbuat curang.\n3. Moh Mendem / Ngombe: Tidak mau meminum minuman keras yang memabukkan.\n(Dapat juga menyebutkan Moh Madat = tidak mau mengisap candu/narkoba, dan Moh Madon = tidak mau berzina)."
+                    },
+                    // No. 28: Menyebutkan dua karya permainan edukatif tradisional atau tembang dolanan ciptaan Sunan Giri
+                    {
+                        q: "Sebutkan dua karya permainan edukatif tradisional atau tembang dolanan anak ciptaan Sunan Giri sebagai media dakwah!",
+                        sampleAnswer: "1. Cublak-Cublak Suweng (mengajarkan kejujuran dan hati nurani).\n2. Jamuran (mengajarkan kebersamaan dan kerukunan).\n(Dapat juga menjawab: Jelungan, Padang Bulan, atau Lir-Ilir)."
+                    },
+                    // No. 29: Menjelaskan media seni dan budaya paling populer yang diciptakan oleh Sunan Bonang dalam berdakwah
+                    {
+                        q: "Jelaskan dua media seni dan budaya paling populer yang diciptakan atau dimodifikasi oleh Sunan Bonang dalam berdakwah di masyarakat!",
+                        sampleAnswer: "1. Tembang Macapat 'Tombo Ati': Lagu religius berisi lima obat penyembuh hati yang mudah dihafal masyarakat.\n2. Perangkat Gamelan Bonang & Karya Sastra Suluk: Memodifikasi gamelan berpencon (bonang) dan menyisipkan ajaran tauhid ke dalam pertunjukan seni lokal."
+                    },
+                    // No. 30: Menganalisis dan menuliskan makna sosial dari suluk Sunan Drajat (Manehana teken...)
+                    {
+                        q: "Analisislah dan tuliskan makna sosial yang terkandung dalam suluk Sunan Drajat: 'Manehana teken marang wong kang wuto, manehana mangan marang wong kang luwe'!",
+                        sampleAnswer: "• 'Manehana teken marang wong kang wuto' (berikan tongkat kepada orang buta): Bermakna memberikan ilmu pengetahuan, pendidikan, dan petunjuk kebenaran kepada orang yang belum mengerti.\n• 'Manehana mangan marang wong kang luwe' (berikan makan kepada orang lapar): Bermakna menolong fakir miskin dengan memenuhi kebutuhan pangan dan menyejahterakan sesama."
+                    }
+                ]
+            },
+            sunda: {
+                title: "Pangajaran Basa Sunda",
+                shortName: "Basa Sunda",
+                mc: [
+                    // No. 1: Definisi karya sastra berbentuk prosa pendek (wangun lancaran) -> carpon
+                    {
+                        q: "Karya sastra Sunda anu ditulis dina wangun lancaran (prosa) sarta ukuranna pondok, eusina nyaritakeun kajadian kahirupan sapopoé disebutna nyaéta...",
+                        options: ["Carpon (Carita Pondok)", "Sajak", "Pupuh", "Sisindiran"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 1: Karangan dina wangun lancaran (prosa) anu ukuranna pondok disebut carpon (carita pondok)."
+                    },
+                    // No. 2: Mengidentifikasi ciri khas carita pondok berdasarkan jumlah kata atau alur ceritanya
+                    {
+                        q: "Di handap ieu anu kaasup kana salah sahiji ciri khas carita pondok (carpon) nyaéta...",
+                        options: [
+                            "Jumlah kecapna kawatesanan (kurang leuwih 5.000–7.000 kecap) sarta jalan caritana sajalur (museur kana hiji kajadian)",
+                            "Jalan caritana kacida panjangna sarta ngarancabang ka mana-mana",
+                            "Kajadianana lumangsung mangtaun-taun ti leuleutik nepi ka kolot",
+                            "Palakuna lobana puluhan tokoh utama"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 2: Ciri khas carpon nyaéta jumlah kecapna pondok (antara 5.000–7.000 kecap), alurna sajalur (tunggal), jeung museur kana hiji kajadian utama."
+                    },
+                    // No. 3: Menentukan istilah yang bukan termasuk unsur intrinsik carpon
+                    {
+                        q: "Kecap-kecap di handap ieu kaasup kana unsur intrinsik anu ngawangun carita pondok (carpon), iwal (kacuali)...",
+                        options: ["Padalisan", "Palaku", "Galur", "Téma"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 3: Téma, palaku, latar, galur, jeung amanat kaasup unsur carpon. Sedengkeun 'padalisan' (baris) mangrupa unsur dina puisi atawa pupuh."
+                    },
+                    // No. 4: Pengertian mengenai pihak yang berperan dalam cerita -> palaku
+                    {
+                        q: "Dina unsur intrinsik carita pondok, jalma atawa tokoh anu ngalakonkeun sarta nyekel peran dina hiji carita disebut...",
+                        options: ["Palaku", "Latar", "Amanat", "Jéjér"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 4: Pihak atawa tokoh anu ngalakonkeun hiji carita disebut palaku."
+                    },
+                    // No. 5: Keterangan mengenai tempat, waktu, dan suasana terjadinya peristiwa -> latar
+                    {
+                        q: "Katerangan anu ngagambarkeun tempat, waktu, sarta suasana lumangsungna kajadian dina hiji carita disebut...",
+                        options: ["Latar (Sétting)", "Galur", "Amanat", "Téma"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 5: Unsur anu nuduhkeun tempat, waktu, jeung suasana lumangsungna carita disebut latar (sétting)."
+                    },
+                    // No. 6: Definisi pesan atau pelajaran yang dapat dipetik pembaca -> amanat
+                    {
+                        q: "Pesen moral atawa perkara hadé anu bisa dileunyeupan (dipetik) ku nu maca tina eusi hiji carita disebut...",
+                        options: ["Amanat", "Galur", "Latar", "Palaku"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 6: Pesen atawa piwuruk anu hayang ditepikeun ku pangarang ka nu maca disebut amanat."
+                    },
+                    // No. 7: Gambar dan cuplikan cerita warga kampung bekerja sama membangun masjid -> sikap terpuji
+                    {
+                        q: "Perhatikeun gambar jeung cutatan carita ieu!\n'Poé Minggu isuk, masarakat di lembur Sukamaju babarengan ngawangun masjid. Bapa-bapa bagian ngaduk semén jeung ngangkat bata, sedengkeun ibu-ibu nataharkeun kadaharan pikeun nu gawé.'\nSipat terpuji anu katitén dina carita di luhur nyaéta...",
+                        image: illustrations.gotongRoyongMasjid,
+                        options: ["Gotong royong", "Sombong", "Égois", "Kedul"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 7: Gawé bareng ngawangun masjid ku sakabéh warga lembur némbongkeun sikep gotong royong jeung sauyunan."
+                    },
+                    // No. 8: Gambar burung pipit terbang di sawah + kalimat 'haliber' -> rarangkén tengah
+                    {
+                        q: "Perhatikeun gambar jeung kalimah ieu!\n'Manuk piit haliber lantaran nempo pa tani ngaliwat di galeungan sawah.'\nKecap 'haliber' (asalna tina kecap hiber) maké rarangkén tengah...",
+                        image: illustrations.manukPiitSawah,
+                        options: ["-al-", "-ar-", "-in-", "-um-"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 8: Kecap 'hiber' diselapan rarangkén tengah '-al-' di antara konsonan munggaran jeung vokalna (h-al-iber) jadi 'haliber' (loba nu hiber)."
+                    },
+                    // No. 9: Kata dasar (budak) + sisipan -ar- -> barudak
+                    {
+                        q: "Kecap asal 'budak' lamun dirarangkénan ku rarangkén tengah '-ar-' robah jadi kecap anu nuduhkeun harti loba, nyaéta...",
+                        options: ["Barudak", "Baludak", "Budarak", "Arbudak"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 9: Kecap 'budak' diselapan rarangkén tengah '-ar-' jadi b-ar-udak (barudak), hartina loba budak."
+                    },
+                    // No. 10: Kegunaan kata tanya "naon" dalam kalimat tanya
+                    {
+                        q: "Dina paguneman basa Sunda, gunana kecap pananya 'naon' nyaéta pikeun nanyakeun...",
+                        options: ["Barang, hal, atawa kajadian", "Jalma atawa palaku", "Waktu lumangsungna kajadian", "Tempat asal hiji jalma"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 10: Kecap pananya 'naon' dipaké pikeun nanyakeun barang, hal, sasatoan, atawa kajadian."
+                    },
+                    // No. 11: Kalimat tanya rumpang menanyakan nama guru kelas VI -> Saha
+                    {
+                        q: "Perhatikeun kalimah pananya rumpang ieu:\n'... ngaran guru anu ngajar di kelas VI tahun ayeuna?'\nKecap pananya anu pantes pikeun ngeusian titik-titik di luhur nyaéta...",
+                        options: ["Saha", "Naon", "Di mana", "Kumaha"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 11: Pikeun nanyakeun ngaran jalma (guru), kecap pananya anu merenah nyaéta 'Saha'."
+                    },
+                    // No. 12: Definisi kecap sangaran (ejaan & pelafalan sama, makna berbeda)
+                    {
+                        q: "Dina élmu basa Sunda, anu dimaksud kecap sangaran (homonim) nyaéta...",
+                        options: [
+                            "Kecap anu panulisan jeung pangucapanana sarua, tapi miboga harti anu béda",
+                            "Kecap anu panulisan jeung pangucapanana béda, tapi hartina sarua",
+                            "Kecap anu miboga harti sabalikna (lawan kata)",
+                            "Kecap anu dipondokkeun tina dua kecap"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 12: Kecap sangaran (homonim) nyaéta kecap anu sarua tulisan jeung sora ucapanna, tapi hartina béda."
+                    },
+                    // No. 13: Contoh kata "amis" bermakna manis gula -> arti lain dalam bahasa Sunda
+                    {
+                        q: "Kecap 'amis' dina basa Sunda miboga harti rasa manis saperti gula. Salian ti éta, kecap 'amis' ogé kaasup kecap sangaran sabab miboga harti séjén, nyaéta...",
+                        options: [
+                            "Bau hanyir (saperti bau lauk atawa getih)",
+                            "Rasa pait saperti ubar",
+                            "Sora anu tarik pisan",
+                            "Warna beureum kolot"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 13: Kecap 'amis' dina basa Sunda hartina bisa rasa manis (amis gula) jeung bisa ogé bau hanyir (amis daging/lauk)."
+                    },
+                    // No. 14: Definisi rakitan puisi tradisional Sunda yang terikat patokan bentuk dan isi -> Pupuh
+                    {
+                        q: "Rakitan puisi (wangun ugeran) tradisional Sunda anu kauger ku rupa-rupa patokan boh wangunna (guru wilangan jeung guru lagu) boh eusina disebut...",
+                        options: ["Pupuh", "Carpon", "Novél", "Dongéng"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 14: Puisi tradisional Sunda anu kauger ku patokan guru wilangan, guru lagu, jeung watek disebut pupuh."
+                    },
+                    // No. 15: Watak atau sifat khas dari Pupuh Durma
+                    {
+                        q: "Unggal pupuh miboga watek atawa sipat anu béda-béda. Pupuh Durma miboga watek anu ngagambarkeun rasa...",
+                        options: [
+                            "Sumanget, gedé haté, ambek, atawa pangperangan",
+                            "Banyol, heureuy, jeung pikaseurieun",
+                            "Sedih kingkin jeung nalangsa",
+                            "Kagumbira jeung kaéndahan alam"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 15: Pupuh Durma miboga watek sumanget, gedé haté, kawani, ambek, jeung suasana pangperangan."
+                    },
+                    // No. 16: Ciri watak pupuh yang bersifat jenaka dan lucu (banyol, pikaseurieun) -> Balakbak
+                    {
+                        q: "Pupuh anu miboga watek banyol, heureuy, sarta pikaseurieun nyaéta pupuh...",
+                        options: ["Balakbak", "Kinanti", "Magatru", "Maskumambang"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 16: Pupuh Balakbak (jeung Lambang) miboga watek banyol, heureuy, sarta pikaseurieun."
+                    },
+                    // No. 17: Mengelompokkan empat jenis pupuh yang termasuk golongan sekar ageung
+                    {
+                        q: "Jumlah pupuh Sunda kabéhna aya 17 anu dibagi jadi dua golongan. Opat jenis pupuh anu kaasup kana golongan Sekar Ageung nyaéta...",
+                        options: [
+                            "Kinanti, Sinom, Asmarandana, jeung Dangdanggula",
+                            "Balakbak, Durma, Pucung, jeung Magatru",
+                            "Maskumambang, Mijil, Wirangrong, jeung Gambuh",
+                            "Ladrang, Lambang, Gurisa, jeung Pangkur"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 17: Pupuh Sekar Ageung aya 4, sok disingget KSAD: Kinanti, Sinom, Asmarandana, jeung Dangdanggula."
+                    },
+                    // No. 18: Pengertian jumlah suku kata (engang) pada setiap baris (padalisan) pupuh -> Guru wilangan
+                    {
+                        q: "Patokan dina pupuh anu nuduhkeun jumlah engang (suku kata) dina unggal padalisan (baris) disebut...",
+                        options: ["Guru wilangan", "Guru lagu", "Pada (bait)", "Watek pupuh"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 18: Jumlah engang dina unggal padalisan disebut guru wilangan, sedengkeun sora vokal tungtung dina unggal padalisan disebut guru lagu."
+                    },
+                    // No. 19: Kriteria umum seseorang yang riwayat hidupnya layak disusun menjadi teks biografi
+                    {
+                        q: "Teu sakabéh jalma ditulis riwayat hirupna dina buku. Kriteria umum hiji jalma anu riwayat hirupna layak disusun jadi téks biografi nyaéta...",
+                        options: [
+                            "Miboga kalungguhan penting, jasa, atawa préstasi anu bisa jadi tuladan di masarakat",
+                            "Miboga rupa anu kasép atawa geulis wungkul",
+                            "Miboga imah anu gedé jeung méwah",
+                            "Resep ulin ka luar nagari"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 19: Téks biografi ditulis pikeun tokoh anu miboga kalungguhan penting, jasa gedé, atawa keteladanan pikeun balaréa."
+                    },
+                    // No. 20: Sebutan atau definisi lain dari teks biografi
+                    {
+                        q: "Dina pangajaran basa Sunda, téks biografi sok disebut ogé téks anu nyaritakeun ngeunaan...",
+                        options: [
+                            "Riwayat hirup hiji tokoh anu ditulis ku batur",
+                            "Carita dongéng sasatoan jaman baheula",
+                            "Sebab akibat kajadian bencana alam",
+                            "Cara nyieun kadaharan tradisional"
+                        ],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 20: Téks biografi nyaéta téks ngeunaan riwayat hirup hiji tokoh (ti lahir nepi ka déwasa/pupus) anu ditulis ku jalma séjén."
+                    },
+                    // No. 21: Kutipan biografi Oto Iskandardinata sebagai guru HIS di berbagai kota -> Riwayat pagawéan
+                    {
+                        q: "Baca cutatan biografi ieu!\n'Satamatna ti Sakola Guru, Oto Iskandardinata dibenum jadi guru HIS di Banjarnegara (1920), Bandung (1921–1924), jeung Pakalongan (1924–1928).'\nParagraf di luhur keur nyaritakeun aspék biografi ngeunaan...",
+                        options: ["Riwayat pagawéan (karier)", "Riwayat atikan", "Kalahiran jeung kulawarga", "Karya sastra"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 21: Kutipan éta nyaritakeun pancén jeung perjalanan karier Oto Iskandardinata salaku guru HIS di sababaraha kota (riwayat pagawéan)."
+                    },
+                    // No. 22: Kutipan biografi Oto Iskandardinata di BPUPKI/PPKI mengusulkan Presiden & Wapres -> Jasa-jasana
+                    {
+                        q: "Baca cutatan biografi ieu!\n'Dina sidang PPKI tanggal 18 Agustus 1945, Oto Iskandardinata ngusulkeun Ir. Soekarno jeung Drs. Moh. Hatta jadi Présidén jeung Wakil Présidén Indonésia anu munggaran.'\nAspék biografi anu dicaritakeun dina paragraf di luhur nyaéta...",
+                        options: ["Jasa-jasana pikeun bangsa jeung nagara", "Riwayat sakola dasar", "Weton jeung tempat lahir", "Hobi jeung kaulinan"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 22: Peran aktif Oto dina BPUPKI/PPKI sarta usulanna milih Présidén jeung Wakil Présidén RI mangrupa bagian tina jasa-jasana pikeun nagara."
+                    },
+                    // No. 23: Sosok KH. Zainal Mustafa sebagai inohong Sunda -> padanan arti kata inohong
+                    {
+                        q: "KH. Zainal Mustafa mangrupa salah sahiji inohong Sunda anu wani ngalawan penjajah Jepang di Tasikmalaya. Padanan harti kecap 'inohong' nyaéta...",
+                        options: ["Tokoh anu dipihormat", "Padagang", "Patani", "Pamayang"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 23: Kecap 'inohong' dina basa Sunda hartina tokoh atawa pamingpin anu dipihormat ku masarakat."
+                    },
+                    // No. 24: Tokoh muda asal tatar Sunda (Fajar Alfian) -> bidang kiprah
+                    {
+                        q: "Fajar Alfian mangrupa inohong ngora asal Tatar Sunda (Bandung) anu kawéntar sarta ngaharumkeun ngaran Indonésia dina widang...",
+                        options: ["Olahraga (bulutangkis)", "Kasenian wayang golék", "Pilem jeung sinétron", "Sastra jeung puisi"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 24: Fajar Alfian nyaéta atlét bulutangkis ganda putra Indonésia asal Jawa Barat anu aktip dina widang olahraga."
+                    },
+                    // No. 25: Gambar Wayang Golék + nama dalang Asép Sunandar Sunarya -> bidang keahlian
+                    {
+                        q: "Perhatikeun gambar pagelaran kasenian tradisional Sunda ieu! Abah Asép Sunandar Sunarya mangrupa inohong ti Tatar Sunda anu kasohor dina widang...",
+                        image: illustrations.wayangGolek,
+                        options: ["Seni (dalang wayang golék)", "Olahraga ménbal", "Ékonomi jeung bisnis", "Élmu kedokteran"],
+                        answer: 0,
+                        explanation: "Kisi-Kisi No. 25: Abah Asép Sunandar Sunarya mangrupa maestro dalang wayang golék anu kacida kasohor dina widang seni."
+                    }
+                ],
+                essay: [
+                    // No. 26: Perbedaan pengertian dan fungsi antara unsur galur (alur) dan latar (setting) dalam carita pondok
+                    {
+                        q: "Jéntrékeun bédana pangertian jeung fungsi antara unsur galur (alur) jeung latar (sétting) dina carita pondok (carpon)!",
+                        sampleAnswer: "• Galur (Alur): Runtuyan kajadian anu ngawangun jalan carita ti mimiti (bubuka), konflik, klimaks, nepi ka réngsé. Fungsina ngatur runtuyan peristiwa sangkan carita ngalir logis.\n• Latar (Sétting): Katerangan ngeunaan tempat, waktu, jeung suasana lumangsungna kajadian. Fungsina ngagambarkeun kaayaan nyata sangkan nu maca bisa ngabayangkeun tempat jeung waktu kajadianana."
+                    },
+                    // No. 27: Membuat tiga kalimat tanya menggunakan kata tanya saha, dimana, dan iraha
+                    {
+                        q: "Jieun tilu kalimah pananya dina basa Sunda anu hadé tur bener ngagunakeun kecap pananya: (1) Saha, (2) Di mana, jeung (3) Iraha!",
+                        sampleAnswer: "1. Saha anu jadi ketua kelas di kelas VI B ayeuna?\n2. Di mana alamat imahna Neng Siti téh?\n3. Iraha urang rék mimiti latihan upacara bendéra?"
+                    },
+                    // No. 28: Gambar waditra pengiring tembang Sunda + menuliskan 3 contoh pupuh sekar alit beserta watak masing-masing
+                    {
+                        q: "Perhatikeun gambar waditra (kacapi suling) pengiring tembang Sunda di handap! Tulisken tilu conto pupuh anu kaasup kana golongan Sekar Alit sarta watekna masing-masing!",
+                        image: illustrations.waditraSunda,
+                        sampleAnswer: "1. Balakbak: Watekna banyol, heureuy, atawa pikaseurieun.\n2. Durma: Watekna sumanget, gedé haté, kawani, atawa pangperangan.\n3. Magatru / Maskumambang: Watekna sedih, nalangsa, prihatin, atawa kaduhung.\n(Conto séjén: Pucung = piwuruk/tatarucingan)."
+                    },
+                    // No. 29: Menyebutkan tiga hal penting yang umumnya diceritakan dalam struktur isi teks biografi seorang tokoh
+                    {
+                        q: "Sebutkeun tilu hal penting anu umumna dicaritakeun dina struktur eusi téks biografi hiji tokoh!",
+                        sampleAnswer: "1. Idéntitas diri, tempat tanggal lahir, jeung kasang tukang kulawarga tokoh.\n2. Riwayat atikan (pendidikan) jeung riwayat pagawéan/karier tokoh.\n3. Jasa-jasa, karya, préstasi, sarta keteladanan anu bisa diconto ku masarakat."
+                    },
+                    // No. 30: Menyebutkan tiga nama inohong Sunda dari bidang berbeda beserta penjelasan bidang keahliannya
+                    {
+                        q: "Sebutkeun tilu ngaran inohong Sunda tina widang anu béda-béda (contona kapahlawanan/atikan, olahraga, jeung seni budaya) sarta jéntrékeun widang kaahlianana!",
+                        sampleAnswer: "1. Radén Déwi Sartika (Widang Atikan & Kapahlawanan): Pahlawan nasional anu ngadegkeun Sakola Kautamaan Istri pikeun ngamajukeun pendidikan kaum wanoja.\n2. Fajar Alfian (Widang Olahraga): Atlét bulutangkis ganda putra asal Bandung anu ngaharumkeun Indonésia di tingkat dunya.\n3. Asép Sunandar Sunarya (Widang Seni Budaya): Maestro dalang wayang golék Sunda anu nyiptakeun karakter Si Cepot."
+                    }
+                ]
+            }
+        };
+
+        // CBT Application State (Tanpa Batas Waktu)
+        let currentSubject = null;
+        let currentIndex = 0; // 0..24 = PG (No 1-25), 25..29 = Uraian (No 26-30)
+        let fontSizeMode = 'base';
+
+        let state = {
+            ski: { answers: {}, doubts: {}, essays: {}, submitted: false, score: null },
+            sunda: { answers: {}, doubts: {}, essays: {}, submitted: false, score: null }
+        };
+
+        const optionLetters = ['A', 'B', 'C', 'D'];
+
+        // Initialize
+        window.onload = function() {
+            lucide.createIcons();
+        };
+
+        // Toast Notification
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        // Custom Modal Helpers (Replaces confirm/alert)
+        function openModal({ title, body, confirmText, confirmColor, onConfirm }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.textContent = confirmText || 'Ya, Lanjutkan';
+            btn.className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white transition ${confirmColor || 'bg-blue-600 hover:bg-blue-700'}`;
+            btn.onclick = () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            };
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // Start Exam from Landing Page
+        function startExam(subj) {
+            currentSubject = subj;
+            currentIndex = 0;
+
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('view-cbt').classList.remove('hidden');
+            
+            document.getElementById('header-subtitle').textContent = `Mapel: ${quizDatabase[subj].title} • Kelas VI`;
+            document.getElementById('header-mode-badge').classList.remove('hidden');
+            document.getElementById('header-mode-badge').classList.add('sm:inline-flex');
+            document.getElementById('btn-back-home').classList.remove('hidden');
+            document.getElementById('btn-back-home').classList.add('inline-flex');
+
+            renderCBT();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Return to Landing Page
+        function confirmBackHome() {
+            if (currentSubject && !state[currentSubject].submitted && Object.keys(state[currentSubject].answers).length > 0) {
+                openModal({
+                    title: "Kembali ke Halaman Pilih Mapel?",
+                    body: "Progres jawaban Anda pada mata pelajaran ini tetap tersimpan sementara. Anda dapat melanjutkannya kapan saja.",
+                    confirmText: "Ya, Ke Pilih Mapel",
+                    onConfirm: goHomeDirectly
+                });
+            } else {
+                goHomeDirectly();
+            }
+        }
+
+        function goHomeDirectly() {
+            document.getElementById('view-cbt').classList.add('hidden');
+            document.getElementById('view-landing').classList.remove('hidden');
+            
+            document.getElementById('header-subtitle').textContent = "MI Al Inayah • Kelas VI";
+            document.getElementById('header-mode-badge').classList.add('hidden');
+            document.getElementById('header-mode-badge').classList.remove('sm:inline-flex');
+            document.getElementById('btn-back-home').classList.add('hidden');
+            document.getElementById('btn-back-home').classList.remove('inline-flex');
+
+            updateLandingBadges();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateLandingBadges() {
+            ['ski', 'sunda'].forEach(subj => {
+                const st = state[subj];
+                const badge = document.getElementById(`badge-status-${subj}`);
+                const preview = document.getElementById(`score-preview-${subj}`);
+                const answeredCount = Object.keys(st.answers).length;
+
+                if (st.submitted) {
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                    badge.textContent = "Selesai Diperiksa";
+                    preview.innerHTML = `Skor PG: <strong class="text-emerald-700 text-sm">${st.score} / 100</strong>`;
+                } else if (answeredCount > 0) {
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+                    badge.textContent = `Sedang Dikerjakan (${answeredCount}/25 PG)`;
+                    preview.textContent = "Skor Terbaik: -";
+                } else {
+                    badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+                    badge.textContent = "Belum Dikerjakan";
+                    preview.textContent = "Skor Terbaik: -";
+                }
+            });
+        }
+
+        // Toggle Mobile Drawer for Number Grid
+        function toggleMobileNavDrawer() {
+            const panel = document.getElementById('cbt-nav-panel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                panel.classList.add('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'max-h-[80vh]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-slate-300');
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'max-h-[80vh]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-slate-300');
+            }
+        }
+
+        // Set Question Text Size
+        function setFontSize(size) {
+            fontSizeMode = size;
+            renderCBT();
+        }
+
+        // Render Current Question & Number Matrix
+        function renderCBT() {
+            const data = quizDatabase[currentSubject];
+            const st = state[currentSubject];
+            const totalMc = data.mc.length; // 25
+            const totalEssay = data.essay.length; // 5
+            const totalAll = totalMc + totalEssay; // 30
+            const isEssay = currentIndex >= totalMc;
+
+            // Result Banner visibility
+            const resultBanner = document.getElementById('result-summary-banner');
+            if (st.submitted) {
+                resultBanner.classList.remove('hidden');
+                let correctCount = 0;
+                data.mc.forEach((item, idx) => {
+                    if (st.answers[idx] === item.answer) correctCount++;
+                });
+                document.getElementById('result-final-score').textContent = st.score;
+                document.getElementById('result-detail-text').textContent = `Benar ${correctCount} dari ${totalMc} Soal Pilihan Ganda (Nilai: ${st.score})`;
+            } else {
+                resultBanner.classList.add('hidden');
+            }
+
+            // Header Question Badges
+            document.getElementById('cbt-q-badge').textContent = `SOAL NO. ${currentIndex + 1}`;
+            const typeLabel = document.getElementById('cbt-q-type-label');
+            if (!isEssay) {
+                typeLabel.textContent = "Pilihan Ganda • Wajib Diisi (Dinilai)";
+                typeLabel.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200";
+            } else {
+                typeLabel.textContent = "Uraian • Opsional (Tidak Dihitung Skor)";
+                typeLabel.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/80 text-slate-700";
+            }
+
+            // Font size classes
+            const textSizeClass = fontSizeMode === 'sm' ? 'text-sm' : (fontSizeMode === 'lg' ? 'text-lg' : 'text-base');
+
+            // Render Question Body with smooth animation
+            const qBody = document.getElementById('cbt-question-body');
+            qBody.classList.remove('animate-q-enter');
+            void qBody.offsetWidth; // trigger reflow for animation restart
+            qBody.classList.add('animate-q-enter');
+
+            if (!isEssay) {
+                const item = data.mc[currentIndex];
+                const selectedOpt = st.answers[currentIndex];
+                const formattedQ = item.q.replace(/\n/g, '<br>');
+                const imageHtml = item.image || '';
+
+                let optionsHtml = '';
+                item.options.forEach((optText, optIdx) => {
+                    let btnStyle = "border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-slate-800";
+                    let badgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+                    let rightIcon = "";
+
+                    if (!st.submitted) {
+                        if (selectedOpt === optIdx) {
+                            btnStyle = "border-blue-600 bg-blue-50/80 text-slate-950 font-semibold ring-1 ring-blue-600";
+                            badgeStyle = "bg-blue-600 text-white border-blue-600";
+                        }
+                    } else {
+                        if (optIdx === item.answer) {
+                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                            badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+                            rightIcon = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-emerald-700 shrink-0"><i data-lucide="check-circle" class="w-4 h-4"></i> Kunci</span>`;
+                        } else if (selectedOpt === optIdx && selectedOpt !== item.answer) {
+                            btnStyle = "border-rose-400 bg-rose-50 text-rose-950";
+                            badgeStyle = "bg-rose-600 text-white border-rose-600";
+                            rightIcon = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-rose-700 shrink-0"><i data-lucide="x-circle" class="w-4 h-4"></i> Jawabanmu</span>`;
+                        } else {
+                            btnStyle = "border-slate-200 bg-slate-50/50 text-slate-400";
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button type="button" onclick="selectMCOption(${optIdx})" ${st.submitted ? 'disabled' : ''}
+                            class="w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-center gap-3.5 transition-all ${btnStyle}">
+                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs sm:text-sm font-extrabold shrink-0 ${badgeStyle}">
+                                ${optionLetters[optIdx]}
+                            </span>
+                            <span class="${textSizeClass} leading-snug">${optText}</span>
+                            ${rightIcon}
+                        </button>
+                    `;
+                });
+
+                let explanationHtml = '';
+                if (st.submitted) {
+                    const isRight = selectedOpt === item.answer;
+                    explanationHtml = `
+                        <div class="mt-6 p-4 sm:p-5 rounded-xl animate-pop-enter ${isRight ? 'bg-emerald-50/90 border-emerald-200' : 'bg-amber-50/90 border-amber-200'} border">
+                            <div class="flex items-center gap-2 font-bold text-sm ${isRight ? 'text-emerald-900' : 'text-amber-900'} mb-1.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4 ${isRight ? 'text-emerald-600' : 'text-amber-600'}"></i>
+                                <span>${isRight ? 'Jawaban Kamu Benar!' : 'Jawaban Kamu Kurang Tepat'} • Kunci: ${optionLetters[item.answer]}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.explanation}</p>
+                        </div>
+                    `;
+                }
+
+                qBody.innerHTML = `
+                    <div class="mb-5">
+                        <p class="${textSizeClass} font-semibold text-slate-900 leading-relaxed">${formattedQ}</p>
+                        ${imageHtml}
+                    </div>
+                    <div class="space-y-3">
+                        ${optionsHtml}
+                    </div>
+                    ${explanationHtml}
+                `;
+            } else {
+                // Essay Question (Index 25..29 -> Essay Index 0..4)
+                const eIdx = currentIndex - totalMc;
+                const item = data.essay[eIdx];
+                const savedEssay = st.essays[eIdx] || '';
+                const formattedQ = item.q.replace(/\n/g, '<br>');
+                const imageHtml = item.image || '';
+                const formattedSample = item.sampleAnswer.replace(/\n/g, '<br>');
+
+                let sampleHtml = '';
+                if (st.submitted) {
+                    sampleHtml = `
+                        <div class="mt-5 p-4 sm:p-5 rounded-xl bg-sky-50 border border-sky-200 animate-pop-enter">
+                            <div class="flex items-center gap-2 font-bold text-sm text-sky-900 mb-1.5">
+                                <i data-lucide="book-open-check" class="w-4 h-4 text-sky-600"></i>
+                                <span>Pembahasan & Referensi Jawaban Uraian:</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">${formattedSample}</div>
+                        </div>
+                    `;
+                }
+
+                qBody.innerHTML = `
+                    <div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                        <span>Soal uraian ini bersifat <strong>opsional (tidak wajib diisi)</strong> dan <strong>tidak dihitung ke dalam skor akhir</strong>. Gunakan sebagai latihan menulis jawaban.</span>
+                    </div>
+                    <div class="mb-4">
+                        <p class="${textSizeClass} font-semibold text-slate-900 leading-relaxed">${formattedQ}</p>
+                        ${imageHtml}
+                    </div>
+                    <textarea 
+                        rows="5" 
+                        ${st.submitted ? 'readonly' : ''}
+                        oninput="saveEssayInput(${eIdx}, this.value)"
+                        placeholder="Tuliskan jawaban uraianmu di sini (opsional)..."
+                        class="w-full rounded-xl border border-slate-300 p-4 text-sm sm:text-base text-slate-800 ${st.submitted ? 'bg-slate-50 text-slate-600' : 'bg-white'} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                    >${savedEssay}</textarea>
+                    ${sampleHtml}
+                `;
+            }
+
+            // Update Bottom Controls (Prev, Doubt, Next)
+            document.getElementById('btn-prev').disabled = (currentIndex === 0);
+            
+            const btnDoubt = document.getElementById('btn-doubt');
+            if (isEssay || st.submitted) {
+                btnDoubt.classList.add('hidden');
+            } else {
+                btnDoubt.classList.remove('hidden');
+                const isDoubt = !!st.doubts[currentIndex];
+                const iconBox = document.getElementById('doubt-checkbox-icon');
+                iconBox.innerHTML = isDoubt ? `<i data-lucide="check" class="w-3 h-3 text-amber-900 stroke-[3]"></i>` : '';
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            if (currentIndex === totalAll - 1) {
+                btnNext.innerHTML = `<span>Selesai Navigasi</span><i data-lucide="check" class="w-4 h-4"></i>`;
+                btnNext.onclick = () => {
+                    if (window.innerWidth < 1024) {
+                        toggleMobileNavDrawer();
+                    } else {
+                        showToast("Anda berada di soal terakhir (No. 30).");
+                    }
+                };
+            } else {
+                btnNext.innerHTML = `<span>Berikutnya</span><i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+                btnNext.onclick = nextQuestion;
+            }
+
+            renderNumberMatrix();
+            lucide.createIcons();
+        }
+
+        // Render Compact Number Matrix (1-25 PG & 26-30 Uraian)
+        function renderNumberMatrix() {
+            const data = quizDatabase[currentSubject];
+            const st = state[currentSubject];
+            const totalMc = data.mc.length;
+            const totalEssay = data.essay.length;
+
+            const pgGrid = document.getElementById('grid-pg-numbers');
+            const essayGrid = document.getElementById('grid-essay-numbers');
+            pgGrid.innerHTML = '';
+            essayGrid.innerHTML = '';
+
+            let answeredPgCount = 0;
+
+            // Render 1..25 PG (Compact h-8)
+            for (let i = 0; i < totalMc; i++) {
+                const isAnswered = st.answers[i] !== undefined;
+                const isDoubt = !!st.doubts[i];
+                const isActive = (currentIndex === i);
+                if (isAnswered) answeredPgCount++;
+
+                let btnClass = "bg-white border-slate-300 text-slate-700 hover:bg-slate-50";
+                let subBadge = "";
+
+                if (!st.submitted) {
+                    if (isDoubt) {
+                        btnClass = "bg-amber-400 border-amber-500 text-slate-900 font-bold";
+                    } else if (isAnswered) {
+                        btnClass = "bg-emerald-600 border-emerald-700 text-white font-bold";
+                        subBadge = `<span class="text-[8px] leading-none opacity-90 ml-0.5">${optionLetters[st.answers[i]]}</span>`;
+                    }
+                } else {
+                    const isCorrect = st.answers[i] === data.mc[i].answer;
+                    if (isCorrect) {
+                        btnClass = "bg-emerald-600 border-emerald-700 text-white font-bold";
+                    } else {
+                        btnClass = "bg-rose-600 border-rose-700 text-white font-bold";
+                    }
+                    subBadge = `<span class="text-[8px] leading-none opacity-90 ml-0.5">${isAnswered ? optionLetters[st.answers[i]] : '-'}</span>`;
+                }
+
+                if (isActive) {
+                    btnClass += " ring-2 ring-offset-1 ring-blue-600";
+                }
+
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.onclick = () => jumpToQuestion(i);
+                btn.className = `cbt-grid-btn h-8 rounded-md border flex items-center justify-center text-[11px] ${btnClass}`;
+                btn.innerHTML = `<span>${i + 1}</span>${subBadge}`;
+                pgGrid.appendChild(btn);
+            }
+
+            // Render 26..30 Uraian (Compact h-8)
+            let answeredEssayCount = 0;
+            for (let e = 0; e < totalEssay; e++) {
+                const globalIdx = totalMc + e;
+                const isFilled = st.essays[e] && st.essays[e].trim().length > 0;
+                const isActive = (currentIndex === globalIdx);
+                if (isFilled) answeredEssayCount++;
+
+                let btnClass = "bg-white border-slate-300 text-slate-600 hover:bg-slate-50";
+                if (st.submitted) {
+                    btnClass = "bg-sky-600 border-sky-700 text-white font-bold";
+                } else if (isFilled) {
+                    btnClass = "bg-sky-500 border-sky-600 text-white font-bold";
+                }
+
+                if (isActive) {
+                    btnClass += " ring-2 ring-offset-1 ring-blue-600";
+                }
+
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.onclick = () => jumpToQuestion(globalIdx);
+                btn.className = `cbt-grid-btn h-8 rounded-md border flex items-center justify-center text-[11px] ${btnClass}`;
+                btn.innerHTML = `<span>${globalIdx + 1}</span>`;
+                essayGrid.appendChild(btn);
+            }
+
+            // Update Counters & Finish Button
+            document.getElementById('nav-pg-counter').textContent = `${answeredPgCount} / ${totalMc}`;
+            document.getElementById('nav-essay-counter').textContent = `${answeredEssayCount} / ${totalEssay}`;
+            document.getElementById('mobile-answered-count').textContent = `${answeredPgCount}/${totalMc}`;
+
+            const legendBefore = document.getElementById('legend-before-submit');
+            const legendAfter = document.getElementById('legend-after-submit');
+            const btnFinish = document.getElementById('btn-finish-exam');
+            const hintText = document.getElementById('submit-hint-text');
+
+            if (st.submitted) {
+                legendBefore.classList.add('hidden');
+                legendBefore.classList.remove('grid');
+                legendAfter.classList.remove('hidden');
+                legendAfter.classList.add('grid');
+
+                btnFinish.disabled = true;
+                btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 cursor-default flex items-center justify-center gap-2";
+                btnFinish.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Ujian Telah Selesai</span>`;
+                hintText.textContent = "Klik nomor soal di atas untuk meninjau kunci jawaban & pembahasan.";
+            } else {
+                legendBefore.classList.remove('hidden');
+                legendBefore.classList.add('grid');
+                legendAfter.classList.add('hidden');
+                legendAfter.classList.remove('grid');
+
+                if (answeredPgCount === totalMc) {
+                    btnFinish.disabled = false;
+                    btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md cursor-pointer flex items-center justify-center gap-2 transition";
+                    btnFinish.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Selesai & Periksa Nilai</span>`;
+                    hintText.innerHTML = `<span class="text-emerald-700 font-semibold">Semua 25 soal PG sudah terisi!</span> Klik tombol di atas untuk melihat nilai.`;
+                } else {
+                    btnFinish.disabled = true;
+                    btnFinish.className = "w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-500 bg-slate-200 cursor-not-allowed flex items-center justify-center gap-2 transition";
+                    btnFinish.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Selesai & Periksa Nilai</span>`;
+                    const sisa = totalMc - answeredPgCount;
+                    hintText.textContent = `Kurang ${sisa} soal Pilihan Ganda lagi untuk mengaktifkan tombol selesai.`;
+                }
+            }
+        }
+
+        // Actions
+        function selectMCOption(optIdx) {
+            if (state[currentSubject].submitted) return;
+            state[currentSubject].answers[currentIndex] = optIdx;
+            renderCBT();
+        }
+
+        function toggleDoubt() {
+            if (state[currentSubject].submitted || currentIndex >= 25) return;
+            state[currentSubject].doubts[currentIndex] = !state[currentSubject].doubts[currentIndex];
+            renderCBT();
+        }
+
+        function saveEssayInput(eIdx, val) {
+            state[currentSubject].essays[eIdx] = val;
+            renderNumberMatrix();
+            lucide.createIcons();
+        }
+
+        function jumpToQuestion(idx) {
+            currentIndex = idx;
+            // Close drawer on mobile when a number is tapped
+            const panel = document.getElementById('cbt-nav-panel');
+            if (window.innerWidth < 1024 && !panel.classList.contains('hidden')) {
+                toggleMobileNavDrawer();
+            }
+            renderCBT();
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCBT();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < 29) {
+                currentIndex++;
+                renderCBT();
+            }
+        }
+
+        // Confirm & Submit Exam
+        function confirmSubmitExam() {
+            const st = state[currentSubject];
+            const totalMc = quizDatabase[currentSubject].mc.length;
+            if (Object.keys(st.answers).length < totalMc) {
+                showToast("Harap lengkapi seluruh 25 soal Pilihan Ganda terlebih dahulu!");
+                return;
+            }
+
+            const hasDoubts = Object.values(st.doubts).some(v => v === true);
+            openModal({
+                title: "Selesaikan Ujian & Lihat Nilai?",
+                body: hasDoubts 
+                    ? "Masih ada nomor soal yang ditandai Ragu-Ragu (kuning). Apakah Anda tetap yakin ingin mengakhiri ujian dan memeriksa skor Pilihan Ganda?"
+                    : "Apakah Anda yakin ingin mengakhiri ujian ini? Jawaban akan dikunci dan skor Pilihan Ganda (0–100) beserta pembahasan akan ditampilkan.",
+                confirmText: "Ya, Selesai & Periksa",
+                confirmColor: "bg-emerald-600 hover:bg-emerald-700",
+                onConfirm: finalizeExam
+            });
+        }
+
+        function finalizeExam() {
+            const data = quizDatabase[currentSubject];
+            const st = state[currentSubject];
+            
+            let correctCount = 0;
+            data.mc.forEach((item, idx) => {
+                if (st.answers[idx] === item.answer) correctCount++;
+            });
+
+            st.score = Math.round((correctCount / data.mc.length) * 100);
+            st.submitted = true;
+            currentIndex = 0;
+
+            // Close mobile drawer if open
+            const panel = document.getElementById('cbt-nav-panel');
+            if (window.innerWidth < 1024 && !panel.classList.contains('hidden')) {
+                toggleMobileNavDrawer();
+            }
+
+            renderCBT();
+            showToast(`Ujian selesai! Nilai Pilihan Ganda Anda: ${st.score}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryCurrentSubject() {
+            openModal({
+                title: "Ulangi Mata Pelajaran Ini?",
+                body: "Seluruh jawaban dan skor sebelumnya pada mata pelajaran ini akan dihapus untuk memulai latihan baru.",
+                confirmText: "Ya, Ulangi",
+                confirmColor: "bg-blue-600 hover:bg-blue-700",
+                onConfirm: () => {
+                    state[currentSubject] = { answers: {}, doubts: {}, essays: {}, submitted: false, score: null };
+                    currentIndex = 0;
+                    renderCBT();
+                    showToast("Latihan soal telah diatur ulang.");
+                }
+            });
+        }
+    </script>
+</body>
+</html>
